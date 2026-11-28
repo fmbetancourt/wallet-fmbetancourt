@@ -156,7 +156,7 @@ has a validation step in [quickstart.md](./quickstart.md).
 ## R10. Configuration and secrets (FR-024, Constitution V)
 
 - **Decision**:
-  - A `ConfigPort` is backed by a **Zod 4** schema validating `process.env` at boot. On failure the
+  - The `AppConfig` (DI token `APP_CONFIG`) is backed by a **Zod 4** schema validating `process.env` at boot. On failure the
     process exits with a list of the invalid keys, never their values.
   - `.env` is loaded with Node's native `--env-file-if-exists=.env`; no `dotenv` and no
     `@nestjs/config`.

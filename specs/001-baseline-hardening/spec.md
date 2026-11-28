@@ -271,9 +271,9 @@ reports ready.
 
 - **SC-001**: 100% of pull requests to `main` after this feature are blocked unless all seven
   gates pass. Verified by one deliberately failing pull request per gate.
-- **SC-002**: A newcomer with only the runtime and the container engine installed goes from a
-  clean clone to all local gates passing and the local environment healthy in under 10 minutes,
-  following only the README.
+- **SC-002**: A newcomer with only the runtime, pnpm and the container engine installed goes
+  from a clean clone to all local gates passing and the local environment healthy in under
+  10 minutes, following only the README.
 - **SC-003**: The full pipeline completes in under 10 minutes on a pull request with warm caches.
 - **SC-004**: Zero type errors, zero lint errors and zero lint warnings across the repository at
   merge time.
