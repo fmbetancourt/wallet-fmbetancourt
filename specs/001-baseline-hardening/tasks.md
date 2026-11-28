@@ -34,13 +34,13 @@ plan.md § Project Structure.
 **Purpose**: Move the toolchain to pnpm and to the versions decided in research.md, so every
 later task runs on the final toolchain.
 
-- [ ] T001 Verify that pnpm 12.x is installed locally (`pnpm --version`; install with `brew install pnpm` if missing, per research.md R4), then run `pnpm import` to generate `pnpm-lock.yaml` from the existing `package-lock.json`
-- [ ] T002 Delete `package-lock.json` and add `package-lock.json` and `yarn.lock` to `.gitignore`
-- [ ] T003 Add `"packageManager": "pnpm@12.23.0"` to `package.json`, and create `pnpm-workspace.yaml` containing only the allowed dependency build scripts needed for install to succeed (research.md R4; record the exact pnpm 12 key name used, resolving the R4 [VERIFY])
-- [ ] T004 Pin exact versions in `package.json` (no `^`/`~`): `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express`, `@nestjs/testing` = `11.2.12`; `@nestjs/cli` = `11.0.24`; `@nestjs/schematics` = latest 11.x; `typescript` = `6.0.3`. Before pinning, run `npm view @nestjs/core@11 version` and use that value if it is newer than 11.2.12 (spec FR-008), updating research.md R5 accordingly. Then run `pnpm install` and commit the lockfile (research.md R1, R5)
-- [ ] T005 Remove `baseUrl` from `tsconfig.json` (deprecated in TS 6.0, research.md R1) and confirm `pnpm build` still succeeds on the untouched scaffold
-- [ ] T006 Add runtime dependencies at exact versions: `@nestjs/terminus@11.1.1`, `mongodb@7.9.1`, `zod@4.6.7`; and dev dependency `dependency-cruiser@18.9.0` (`only-allow` is not a dependency; it runs via `npx -y only-allow@1.2.2`, see T024) (plan.md Technical Context) in `package.json`
-- [ ] T007 Replace the README install/run instructions that say `npm` with `pnpm` equivalents in `README.md` (interim edit; the full rewrite is T062)
+- [X] T001 Verify that pnpm 12.x is installed locally (`pnpm --version`; install with `brew install pnpm` if missing, per research.md R4), then run `pnpm import` to generate `pnpm-lock.yaml` from the existing `package-lock.json`
+- [X] T002 Delete `package-lock.json` and add `package-lock.json` and `yarn.lock` to `.gitignore`
+- [X] T003 Add `"packageManager": "pnpm@12.23.0"` to `package.json`, and create `pnpm-workspace.yaml` containing only the allowed dependency build scripts needed for install to succeed (research.md R4; record the exact pnpm 12 key name used, resolving the R4 [VERIFY])
+- [X] T004 Pin exact versions in `package.json` (no `^`/`~`): `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express`, `@nestjs/testing` = `11.2.12`; `@nestjs/cli` = `11.0.24`; `@nestjs/schematics` = latest 11.x; `typescript` = `6.0.3`. Before pinning, run `npm view @nestjs/core@11 version` and use that value if it is newer than 11.2.12 (spec FR-008), updating research.md R5 accordingly. Then run `pnpm install` and commit the lockfile (research.md R1, R5)
+- [X] T005 Remove `baseUrl` from `tsconfig.json` (deprecated in TS 6.0, research.md R1) and confirm `pnpm build` still succeeds on the untouched scaffold
+- [X] T006 Add runtime dependencies at exact versions: `@nestjs/terminus@11.1.1`, `mongodb@7.9.1`, `zod@4.6.7`; and dev dependency `dependency-cruiser@18.9.0` (`only-allow` is not a dependency; it runs via `npx -y only-allow@1.2.2`, see T024) (plan.md Technical Context) in `package.json`
+- [X] T007 Replace the README install/run instructions that say `npm` with `pnpm` equivalents in `README.md` (interim edit; the full rewrite is T062)
 
 ---
 

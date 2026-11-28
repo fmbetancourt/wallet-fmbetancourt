@@ -16,6 +16,10 @@ has a validation step in [quickstart.md](./quickstart.md).
   `typescript-eslint@8.74.0` declares `typescript >=4.8.4 <6.1.0`. 6.0 is the newest version both
   accept. TS 6.0 already turns `strict` on by default and deprecates `baseUrl`, so the current
   `tsconfig.json` must drop `baseUrl` (no path aliases are used today).
+- **Implementation finding (T005)**: TS 6.0 also changes two defaults. `types` now defaults to
+  `[]`, so `@types/node` and `@types/jest` must be listed explicitly; and `rootDir` defaults to
+  the tsconfig folder, so `tsconfig.build.json` sets `rootDir: ./src` to keep `dist/main.js`.
+  `@types/node` moves to 26.x to match the runtime.
 - **Alternatives considered**:
   - TS 5.9.3: also compatible, but one major further from the TS 7 migration.
   - TS 7.0: blocked by ts-jest and typescript-eslint peer ranges.
@@ -64,7 +68,9 @@ has a validation step in [quickstart.md](./quickstart.md).
       **[VERIFY]**.
     - `"preinstall": "npx -y only-allow@1.2.2 pnpm"` as a fallback for yarn and older npm.
   - pnpm settings (`auditConfig`, allowed dependency build scripts) live in `pnpm-workspace.yaml`,
-    as pnpm ≥ 10 expects **[VERIFY key names on pnpm 12]**.
+    as pnpm ≥ 10 expects. **Verified (T003)**: pnpm 12 fails install with `ERR_PNPM_IGNORED_BUILDS`
+    on unapproved build scripts; approvals live under `allowBuilds:` (`'@parcel/watcher': false`,
+    an optional native watcher of `jest-haste-map` that ships prebuilt binaries).
   - Node 26 no longer ships Corepack. Locally, pnpm is installed via its standalone installer or
     Homebrew. In CI, `pnpm/action-setup` reads the version from `packageManager`.
 - **Rationale**: `pnpm import` avoids an unplanned mass upgrade. Two layers of enforcement cover
