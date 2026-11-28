@@ -1,98 +1,99 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Wallet Sync
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend that detects movements in personal financial accounts (MercadoPago and MACH as the MVP)
+and keeps a [BudgetBakers Wallet](https://web.budgetbakers.com/) account in sync as soon as each
+movement happens.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+The project follows a hexagonal architecture on NestJS 11. Its rules (architecture, exactly-once
+sync, test-first, money and time correctness, security, resilience, observability, type safety)
+are defined in the [project constitution](.specify/memory/constitution.md) and enforced by seven
+automated quality gates.
 
-## Description
+> **Status**: baseline only. The repository has the toolchain, the quality gates, a MongoDB
+> replica set and health endpoints. Account sync features come next.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Prerequisites
 
-## Project setup
+| Tool             | Version                                                                  | Notes                                                                                 |
+| ---------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Node.js          | see [`.nvmrc`](.nvmrc) (26.x)                                            | `nvm use`                                                                             |
+| pnpm             | 12.x                                                                     | `brew install pnpm`. Node 26 ships no Corepack. npm and yarn are rejected on purpose. |
+| Container engine | Docker with Compose v2, **or** Podman with the `docker-compose` provider | Podman: `brew install podman docker-compose`                                          |
+
+## Setup
 
 ```bash
-$ pnpm install
+cp .env.example .env     # adjust if needed; never commit .env
+pnpm install
+pnpm db:up               # MongoDB 8.0 single-node replica set, waits until healthy
+pnpm start:dev           # http://localhost:3000
 ```
 
-## Compile and run the project
+Check the service:
 
 ```bash
-# development
-$ pnpm start
-
-# watch mode
-$ pnpm start:dev
-
-# production mode
-$ pnpm start:prod
+curl localhost:3000/health/live    # 200 while the process runs
+curl localhost:3000/health/ready   # 200 when MongoDB answers, 503 otherwise
 ```
 
-## Run tests
+To run the full stack in containers (MongoDB and the app image):
 
 ```bash
-# unit tests
-$ pnpm test
-
-# e2e tests
-$ pnpm test:e2e
-
-# test coverage
-$ pnpm test:cov
+docker compose up -d --wait --build    # or: podman compose up -d --wait --build
 ```
 
-## Deployment
+Configuration variables are documented in [`.env.example`](.env.example) and in the
+[configuration contract](specs/001-baseline-hardening/contracts/configuration.md). The app fails
+fast on invalid configuration and never logs values.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## Quality gates
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Every pull request to `main` must pass all seven gates; they are required status checks.
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+| #   | CI check               | Local command                    | What it enforces                                                                                                                 |
+| --- | ---------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `gate-1-install`       | `pnpm install --frozen-lockfile` | Reproducible install, pnpm only                                                                                                  |
+| 2   | `gate-2-typecheck`     | `pnpm typecheck`                 | Strict TypeScript (src, test, scripts, configs)                                                                                  |
+| 3   | `gate-3-lint`          | `pnpm lint && pnpm format:check` | Type-aware lint, no `any`, no default exports, zero warnings                                                                     |
+| 4   | `gate-4-architecture`  | `pnpm arch:check`                | Hexagonal layer boundaries ([ADR 0002](docs/adr/0002-dependency-cruiser.md))                                                     |
+| 5   | `gate-5-unit-coverage` | `pnpm test:cov`                  | Unit, contract and meta tests; coverage ≥ 80% global, ≥ 90% domain and application                                               |
+| 6   | `gate-6-e2e`           | `pnpm db:up && pnpm test:e2e`    | E2E against a real replica set; CI also builds and checks the app image                                                          |
+| 7   | `gate-7-audit`         | `pnpm audit:check`               | No high or critical advisories, except expiring exceptions in [`security/audit-exceptions.json`](security/audit-exceptions.json) |
+
+`pnpm verify` runs gates 2, 3, 4, 5 and 7 locally in one command.
+
+## Database commands
+
+| Command          | Effect                                        |
+| ---------------- | --------------------------------------------- |
+| `pnpm db:up`     | Start MongoDB and wait for a writable primary |
+| `pnpm db:status` | Print the replica set state (`1` = primary)   |
+| `pnpm db:stop`   | Stop MongoDB, keep data                       |
+| `pnpm db:reset`  | Remove containers and the data volume         |
+
+If pulling public images fails with `docker-credential-desktop` or `docker-credential-gcloud`
+"executable file not found", see the stale credential helper note in
+[ADR 0005](docs/adr/0005-local-container-runtime.md).
+
+## Project layout
+
+```text
+src/
+├── main.ts                      # Bootstrap: validated config, JSON logs
+├── app.module.ts                # Root composition
+├── shared/
+│   ├── domain/                  # Shared kernel (framework-free)
+│   └── infrastructure/config/   # Zod-validated AppConfig
+└── contexts/<context>/
+    ├── domain/                  # Entities, value objects (framework-free)
+    ├── application/             # Use cases and ports (framework-free)
+    ├── infrastructure/          # Adapters (database, provider APIs)
+    ├── interface/               # HTTP controllers, schedulers
+    └── <context>.module.ts      # Composition root
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## Documentation
 
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- [Constitution](.specify/memory/constitution.md): non-negotiable project rules
+- [Architecture Decision Records](docs/adr/README.md)
+- [Feature specs](specs/): spec, plan, research, contracts and tasks per feature (Spec Kit)

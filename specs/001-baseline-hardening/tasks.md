@@ -234,7 +234,7 @@ a deliberately failing unit test makes only `gate-5-unit-coverage` fail and bloc
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T062 Rewrite `README.md` (FR-026): project purpose, prerequisites (Node via `.nvmrc`, pnpm 12, Docker or Podman), setup (`cp .env.example .env`, `pnpm install`, `pnpm db:up`), every gate command from contracts/ci-gates.md, the health endpoints, and links to `.specify/memory/constitution.md` and `docs/adr/`. Remove all NestJS boilerplate
+- [X] T062 Rewrite `README.md` (FR-026): project purpose, prerequisites (Node via `.nvmrc`, pnpm 12, Docker or Podman), setup (`cp .env.example .env`, `pnpm install`, `pnpm db:up`), every gate command from contracts/ci-gates.md, the health endpoints, and links to `.specify/memory/constitution.md` and `docs/adr/`. Remove all NestJS boilerplate
 - [X] T063 [P] Add an ADR index in `docs/adr/README.md` listing ADRs 0001–0005
 - [ ] T064 Run quickstart.md V1–V7 and V9 end to end on a fresh clone and time V9 against SC-002 (< 10 min). Fix any gaps
 - [ ] T065 Confirm `pnpm verify` is green and that `.specify/memory/constitution.md` needs no amendment. If an implementation finding contradicts it (e.g. a pnpm 12 limitation), stop and run `/speckit-constitution` before merging
