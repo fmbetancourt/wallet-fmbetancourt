@@ -10,7 +10,7 @@ it requires updating `scripts/apply-branch-protection.sh` in the same PR. If you
 | # | Gate id (required check) | Local command | What fails it | Constitution |
 |---|---|---|---|---|
 | 1 | `gate-1-install` | `pnpm install --frozen-lockfile` | Lockfile out of sync; `package-lock.json` or `yarn.lock` present; `packageManager` mismatch | Stack |
-| 2 | `gate-2-typecheck` | `pnpm typecheck` | Any `tsc --noEmit` error under strict settings (src, test, scripts) | VIII |
+| 2 | `gate-2-typecheck` | `pnpm typecheck` | Any `tsc --noEmit` error under strict settings (src, test, scripts, config files) | VIII |
 | 3 | `gate-3-lint` | `pnpm lint && pnpm format:check` | Any ESLint error **or warning**; any Prettier diff | VIII |
 | 4 | `gate-4-architecture` | `pnpm arch:check` | Any dependency-cruiser rule violation (see data-model §3) | I |
 | 5 | `gate-5-unit-coverage` | `pnpm test:cov` | Failing unit/contract/meta/architecture-fixture test; coverage below thresholds (≥ 90% domain/application when present, ≥ 80% global) | III |
