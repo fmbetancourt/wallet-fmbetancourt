@@ -62,7 +62,7 @@ has a validation step in [quickstart.md](./quickstart.md).
   - Reject other package managers in two ways:
     - `devEngines.packageManager` `{ name: "pnpm", onFail: "error" }`, which npm ≥ 10.9 enforces
       **[VERIFY]**.
-    - `"preinstall": "npx only-allow pnpm"` as a fallback for yarn and older npm.
+    - `"preinstall": "npx -y only-allow@1.2.2 pnpm"` as a fallback for yarn and older npm.
   - pnpm settings (`auditConfig`, allowed dependency build scripts) live in `pnpm-workspace.yaml`,
     as pnpm ≥ 10 expects **[VERIFY key names on pnpm 12]**.
   - Node 26 no longer ships Corepack. Locally, pnpm is installed via its standalone installer or
@@ -181,7 +181,8 @@ has a validation step in [quickstart.md](./quickstart.md).
   - No authentication locally. Justification: it is reachable only on loopback, and replica-set
     authentication requires a keyfile, which adds secret management to local development with
     no security gain.
-  - Optional `app` profile builds the service from a multi-stage `Dockerfile`.
+  - Service `app` (no profile) builds from a multi-stage `Dockerfile`, so a plain `docker compose up`
+    starts mongo + app (constitution Stack › Containerization).
 - **Rationale**:
   - **MongoDB version**: 8.0 is the long-support major line. 8.3 is a rapid release, and 9.0 is
     recent enough that Prisma's MongoDB support for it is unconfirmed.

@@ -37,9 +37,9 @@ later task runs on the final toolchain.
 - [ ] T001 Verify that pnpm 12.x is installed locally (`pnpm --version`; install with `brew install pnpm` if missing, per research.md R4), then run `pnpm import` to generate `pnpm-lock.yaml` from the existing `package-lock.json`
 - [ ] T002 Delete `package-lock.json` and add `package-lock.json` and `yarn.lock` to `.gitignore`
 - [ ] T003 Add `"packageManager": "pnpm@12.23.0"` to `package.json`, and create `pnpm-workspace.yaml` containing only the allowed dependency build scripts needed for install to succeed (research.md R4; record the exact pnpm 12 key name used, resolving the R4 [VERIFY])
-- [ ] T004 Pin exact versions in `package.json` (no `^`/`~`): `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express`, `@nestjs/testing` = `11.2.12`; `@nestjs/cli` = `11.0.24`; `@nestjs/schematics` = latest 11.x; `typescript` = `6.0.3`. Then run `pnpm install` and commit the lockfile (research.md R1, R5)
+- [ ] T004 Pin exact versions in `package.json` (no `^`/`~`): `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express`, `@nestjs/testing` = `11.2.12`; `@nestjs/cli` = `11.0.24`; `@nestjs/schematics` = latest 11.x; `typescript` = `6.0.3`. Before pinning, run `npm view @nestjs/core@11 version` and use that value if it is newer than 11.2.12 (spec FR-008), updating research.md R5 accordingly. Then run `pnpm install` and commit the lockfile (research.md R1, R5)
 - [ ] T005 Remove `baseUrl` from `tsconfig.json` (deprecated in TS 6.0, research.md R1) and confirm `pnpm build` still succeeds on the untouched scaffold
-- [ ] T006 Add runtime dependencies at exact versions: `@nestjs/terminus@11.1.1`, `mongodb@7.9.1`, `zod@4.6.7`; and dev dependencies: `dependency-cruiser@18.9.0`, `only-allow@1.2.2` (plan.md Technical Context) in `package.json`
+- [ ] T006 Add runtime dependencies at exact versions: `@nestjs/terminus@11.1.1`, `mongodb@7.9.1`, `zod@4.6.7`; and dev dependency `dependency-cruiser@18.9.0` (`only-allow` is not a dependency; it runs via `npx -y only-allow@1.2.2`, see T024) (plan.md Technical Context) in `package.json`
 - [ ] T007 Replace the README install/run instructions that say `npm` with `pnpm` equivalents in `README.md` (interim edit; the full rewrite is T062)
 
 ---
@@ -50,9 +50,9 @@ later task runs on the final toolchain.
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T008 Move the inline `jest` block out of `package.json` into a typed `jest.config.ts` with a `unit` project matching `src/**/*.spec.ts` and `test/{meta,architecture,contract}/**/*.spec.ts`, using ts-jest (research.md R8). Keep a plain global threshold of 80 for now (dynamic layer thresholds come in T019)
+- [ ] T008 Move the inline `jest` block out of `package.json` into a typed `jest.config.ts` with a `unit` project matching `src/**/*.spec.ts` and `test/{meta,architecture,contract}/**/*.spec.ts`, using ts-jest (research.md R8). Set `collectCoverageFrom` to `src/**/*.ts` excluding `src/main.ts`, `**/*.module.ts`, `**/*.tokens.ts`, `**/ports/**` and `**/*.spec.ts`. Keep a plain global threshold of 80 for now (dynamic layer thresholds come in T019)
 - [ ] T009 [P] Create `test/e2e/jest-e2e.config.ts` (testRegex `.e2e-spec.ts$`, `maxWorkers: 1`, rootDir repo) and delete `test/jest-e2e.json`
-- [ ] T010 Define the canonical scripts in `package.json`. The names are fixed by contracts/ci-gates.md (data-model.md Quality Gate.localCommand): `typecheck` (`tsc --noEmit -p tsconfig.json`), `lint` (`eslint . --max-warnings 0`), `lint:fix`, `format`, `format:check` (`prettier --check .`), `test`, `test:cov`, `test:e2e`, `arch:check`, `audit:check`, `db:up`, `db:stop`, `db:status`, `db:reset`, `verify`. Scripts whose tooling does not exist yet MUST fail loudly with `echo "not implemented: <task id>" && exit 1`, never pass silently
+- [ ] T010 Define the canonical scripts in `package.json`. The names are fixed by contracts/ci-gates.md (data-model.md Quality Gate.localCommand): `typecheck` (`tsc --noEmit -p tsconfig.json`), `lint` (`eslint . --max-warnings 0`), `lint:fix`, `format`, `format:check` (`prettier --check .`), `test`, `test:cov`, `test:e2e`, `arch:check`, `audit:check`, `db:up`, `db:stop`, `db:status`, `db:reset`, `verify`. Scripts whose tooling does not exist yet MUST fail loudly with `echo "not implemented: <task id>" && exit 1`, never pass silently. Also create `.prettierignore` excluding `.specify/`, `.claude/`, `specs/`, `pnpm-lock.yaml`, `dist/`, `coverage/` and `test/architecture/fixtures/`
 - [ ] T011 Create the layer skeleton with `.gitkeep` files: `src/shared/domain/`, `src/contexts/platform/domain/`, `src/contexts/platform/application/ports/`, `src/contexts/platform/infrastructure/`, `src/contexts/platform/interface/http/` (plan.md § Project Structure)
 - [ ] T012 [P] Write a failing unit test for the env schema in `src/shared/infrastructure/config/env.schema.spec.ts`. Cover defaults and bounds for data-model.md AppConfig.nodeEnv, AppConfig.port, AppConfig.mongodbUri and AppConfig.healthDbTimeoutMs; that `mongodbUri` is required; and that error output contains key names but never the provided values (contracts/configuration.md)
 - [ ] T013 Implement the Zod schema and a `loadConfig(env): AppConfig` function in `src/shared/infrastructure/config/env.schema.ts`, satisfying data-model.md AppConfig.nodeEnv, AppConfig.port, AppConfig.mongodbUri and AppConfig.healthDbTimeoutMs. The returned object is `Object.freeze`d. On failure, throw a typed `ConfigValidationError` listing key names and reasons only
@@ -79,12 +79,12 @@ pass; adding `export const x: any = 1` or `export default 1` makes `pnpm lint` f
 
 ### Implementation for User Story 2
 
-- [ ] T018 [US2] Set strict compiler flags in `tsconfig.json`: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noPropertyAccessFromIndexSignature`. Remove the explicit `false` overrides of `noImplicitAny` and `strictBindCallApply`. Include `src`, `test` and `scripts` in the type-check scope, and keep `tsconfig.build.json` limited to `src` (research.md R2)
+- [ ] T018 [US2] Set strict compiler flags in `tsconfig.json`: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noPropertyAccessFromIndexSignature`. Remove the explicit `false` overrides of `noImplicitAny` and `strictBindCallApply`. Include `src` and `test` in the type-check scope, and keep `tsconfig.build.json` limited to `src`. Create `tsconfig.scripts.json` extending `tsconfig.json` for `scripts/**` with `erasableSyntaxOnly: true`, `allowImportingTsExtensions: true` and `noEmit: true` (required by Node native type stripping), and make `pnpm typecheck` run both projects (research.md R2)
 - [ ] T019 [US2] Implement dynamic coverage thresholds in `jest.config.ts`: global 80 for lines/branches/functions/statements, and 90 lines/branches for `./src/contexts/*/domain/**`, `./src/contexts/*/application/**` and `./src/shared/domain/**`, **added only when the glob matches at least one non-spec `.ts` file** (research.md R7). Cover the helper with a unit test in `test/meta/coverage-thresholds.spec.ts`, written first
 - [ ] T020 [US2] Rewrite `eslint.config.mjs`:
   - Use `tseslint.configs.strictTypeChecked` + `stylisticTypeChecked`.
   - Set `no-explicit-any` and every `no-unsafe-*` rule to `error`.
-  - Ban default exports with `no-restricted-syntax` (`ExportDefaultDeclaration`, and default re-exports via `ExportSpecifier`), with an override for `*.config.{ts,mjs,cjs}` and `.dependency-cruiser.cjs`.
+  - Ban default exports with `no-restricted-syntax` (`ExportDefaultDeclaration`, and default re-exports via `ExportSpecifier`), with an override for `**/*.config.{ts,mjs,cjs}` and `.dependency-cruiser.cjs`.
   - Ignore `dist/`, `coverage/` and `test/architecture/fixtures/`.
   - Remove the old `'warn'` overrides (research.md R3).
 - [ ] T021 [US2] Fix every type error and lint violation in the existing code (`src/**`, `test/**`, `jest.config.ts`) until `pnpm typecheck`, `pnpm lint` and `pnpm format:check` report zero errors and zero warnings. No `eslint-disable` and no `@ts-expect-error` without a linked justification comment
@@ -104,11 +104,11 @@ rejected, and the four `@nestjs/*` runtime packages resolve to the same exact 11
 ### Tests for User Story 3
 
 - [ ] T022 [P] [US3] Write a failing meta test in `test/meta/nest-versions.spec.ts`. It reads `package.json` and asserts that `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express` and `@nestjs/testing` are declared with an identical exact semver (no range operator) whose major is 11. It also reads each package's installed `package.json` via `require.resolve` and asserts the installed versions equal the declared one (research.md R5)
-- [ ] T023 [P] [US3] Write a failing meta test in `test/meta/package-manager.spec.ts`. It asserts `package.json#packageManager` starts with `pnpm@12.`; `devEngines.packageManager.name === 'pnpm'` with `onFail: 'error'`; `scripts.preinstall` is `npx only-allow pnpm`; and `package-lock.json` and `yarn.lock` do not exist at the repository root
+- [ ] T023 [P] [US3] Write a failing meta test in `test/meta/package-manager.spec.ts`. It asserts `package.json#packageManager` starts with `pnpm@12.`; `devEngines.packageManager.name === 'pnpm'` with `onFail: 'error'`; `scripts.preinstall` is `npx -y only-allow@1.2.2 pnpm`; and `package-lock.json` and `yarn.lock` do not exist at the repository root
 
 ### Implementation for User Story 3
 
-- [ ] T024 [US3] Add `"devEngines": { "packageManager": { "name": "pnpm", "onFail": "error" } }` and `"preinstall": "npx only-allow pnpm"` to `package.json` (research.md R4)
+- [ ] T024 [US3] Add `"devEngines": { "packageManager": { "name": "pnpm", "onFail": "error" } }` and `"preinstall": "npx -y only-allow@1.2.2 pnpm"` to `package.json` (research.md R4)
 - [ ] T025 [US3] Resolve research.md R4 [VERIFY] manually. In a temporary clone, run `npm install` and confirm it fails with a message naming pnpm; run `pnpm install --frozen-lockfile` and confirm `git status --porcelain` is empty. Record the observed npm/pnpm versions and outcome in `docs/adr/0004-package-manager-enforcement.md`
 - [ ] T026 [US3] Make T022 and T023 pass. If needed, re-run `pnpm install` so that the lockfile reflects the exact pins, and commit `pnpm-lock.yaml`
 
@@ -131,7 +131,7 @@ fixture triggers exactly its rule.
 
 ### Implementation for User Story 4
 
-- [ ] T029 [US4] Create `.dependency-cruiser.cjs` with the five forbidden rules exactly as specified in data-model.md Layer Rule (path regexes with `$1` back-references for "same context"). Set `options.exclude` to `test/architecture/fixtures`, use `tsConfig: { fileName: 'tsconfig.json' }`, and set the reporter to `err-long` (research.md R6)
+- [ ] T029 [US4] Create `.dependency-cruiser.cjs` with the five forbidden rules of data-model.md Layer Rule, named exactly `domain-is-pure`, `application-no-infrastructure`, `no-cross-context-infrastructure`, `shared-domain-is-pure` and `no-circular` (path regexes with `$1` back-references for "same context"). Set `options.exclude` to `test/architecture/fixtures`, use `tsConfig: { fileName: 'tsconfig.json' }`, and set the reporter to `err-long` (research.md R6)
 - [ ] T030 [US4] Replace the `arch:check` placeholder script in `package.json` with `depcruise src --config .dependency-cruiser.cjs --output-type err-long`, and make T028 pass
 - [ ] T031 [P] [US4] Write `docs/adr/0002-dependency-cruiser.md` (decision, alternatives and consequences, from research.md R6)
 
@@ -155,7 +155,7 @@ idempotent.
 - [ ] T033 [P] [US5] Write a failing unit test in `src/contexts/platform/application/check-readiness.use-case.spec.ts`, using an in-memory fake `DatabaseProbePort`. It returns `ready` when the probe is `up` and `not-ready` with the probe's `reason` when `down` (data-model.md Health Report readiness state transitions). The same file runs `describeDatabaseProbeContract` against the fake
 - [ ] T034 [P] [US5] Write a failing unit test in `src/contexts/platform/interface/http/database.health-indicator.spec.ts`. It asserts that the indicator maps ProbeResult `up` to a Terminus `up` entry including `latencyMs`, and `down` to a `HealthCheckError` / down entry with only `reason` (data-model.md ProbeResult.reason; contracts/health-api.yaml DependencyStatus)
 - [ ] T035 [P] [US5] Write a failing unit test in `src/contexts/platform/interface/http/health.controller.spec.ts`. `GET /health/live` returns `status: ok` with empty `info`/`error`/`details` and calls no probe; `GET /health/ready` delegates to the readiness check (contracts/health-api.yaml LivenessReport, ReadinessReport)
-- [ ] T036 [P] [US5] Write a failing e2e test in `test/e2e/health.e2e-spec.ts` that boots `AppModule` against `MONGODB_URI`. It validates both endpoint responses against the schemas in `contracts/health-api.yaml` (load the YAML and validate with Zod schemas derived from it, or with a small JSON-schema validator added as a dev dependency) and checks the HTTP codes. It also covers a 503 case by overriding the probe provider with an unreachable URI and `healthDbTimeoutMs` = 100 (data-model.md AppConfig.healthDbTimeoutMs)
+- [ ] T036 [P] [US5] Write a failing e2e test in `test/e2e/health.e2e-spec.ts` that boots `AppModule` against `MONGODB_URI`. It validates both endpoint responses against the schemas in `contracts/health-api.yaml` (validate with `ajv`, exact-pinned dev dependency, against the component schemas loaded from `contracts/health-api.yaml`) and checks the HTTP codes. It also covers a 503 case by overriding the probe provider with an unreachable URI and `healthDbTimeoutMs` = 100 (data-model.md AppConfig.healthDbTimeoutMs)
 - [ ] T037 [P] [US5] Write a failing e2e test in `test/e2e/replica-set.e2e-spec.ts`. Using the `mongodb` driver and `MONGODB_URI`, it starts a session, writes to two collections inside `withTransaction`, commits, asserts both documents exist, then drops the test database (FR-022, SC-007)
 - [ ] T038 [P] [US5] Write a failing e2e test in `test/e2e/mongo-database-probe.e2e-spec.ts` that runs `describeDatabaseProbeContract` against the real `MongoDatabaseProbe` adapter, both connected (expect `up`) and pointed at an unused port (expect `down`/`unreachable` within the timeout)
 
@@ -165,11 +165,11 @@ idempotent.
   - Service `mongo`, image `mongo:8.0.38`, command `["--replSet","rs0","--bind_ip_all"]`.
   - Port `127.0.0.1:${MONGO_PORT:-27017}:27017`, named volume `mongo-data:/data/db`.
   - Healthcheck: run `mongosh --quiet --eval` that calls `rs.status()`; on error, call `rs.initiate({_id:"rs0",members:[{_id:0,host:"localhost:27017"}]})`; exit 0 only when `db.hello().isWritablePrimary`. Interval 2s, retries 30, start_period 5s.
-  - Service `app` under `profiles: ["app"]`, built from `Dockerfile`, `depends_on: { mongo: { condition: service_healthy } }`, with `MONGODB_URI=mongodb://mongo:27017/wallet?directConnection=true`.
+  - Service `app` (no profile, so a plain `compose up` starts mongo + app; constitution Stack › Containerization), built from `Dockerfile`, `depends_on: { mongo: { condition: service_healthy } }`, with `MONGODB_URI=mongodb://mongo:27017/wallet?directConnection=true`.
 - [ ] T040 [US5] Implement the `db:*` scripts in `package.json` (`db:up` = `compose up -d --wait mongo`, `db:stop` = `compose stop mongo`, `db:status` = `compose exec mongo mongosh --quiet --eval "rs.status().myState"`, `db:reset` = `compose down -v`). Detect the engine with `scripts/compose.sh`, which uses `docker compose` when available and falls back to `podman compose`
 - [ ] T041 [US5] Resolve research.md R11 [VERIFY] manually on this machine with Podman: run `pnpm db:up` 10 times from cold (`db:reset` between runs). Record whether `--wait` honors the healthcheck and how many runs came up healthy on the first attempt (SC-007). If `--wait` is unsupported, make `scripts/compose.sh` poll the health status, and document the result in `docs/adr/0005-local-container-runtime.md`
-- [ ] T042 [US5] Create the port in `src/contexts/platform/application/ports/database-probe.port.ts`: `DatabaseProbePort` interface with `ping(): Promise<ProbeResult>`, the `ProbeResult` discriminated union per data-model.md ProbeResult.status, ProbeResult.latencyMs and ProbeResult.reason, and the DI token `DATABASE_PROBE`
-- [ ] T043 [US5] Implement `CheckReadinessUseCase` in `src/contexts/platform/application/check-readiness.use-case.ts`, depending only on `DatabaseProbePort`, until T033 passes
+- [ ] T042 [US5] Create the port in `src/contexts/platform/application/ports/database-probe.port.ts`: `DatabaseProbePort` interface with `ping(): Promise<ProbeResult>`, the `ProbeResult` discriminated union per data-model.md ProbeResult.status, ProbeResult.latencyMs and ProbeResult.reason, and the DI token `DATABASE_PROBE` as a plain `Symbol` (no Nest import)
+- [ ] T043 [US5] Implement `CheckReadinessUseCase` in `src/contexts/platform/application/check-readiness.use-case.ts`, depending only on `DatabaseProbePort`, until T033 passes. It MUST NOT import `@nestjs/*` or use any decorator (data-model.md Layer Rule `application-no-infrastructure`); it is a plain class taking `DatabaseProbePort` in its constructor
 - [ ] T044 [US5] Implement `MongoDatabaseProbe` in `src/contexts/platform/infrastructure/mongo-database-probe.adapter.ts`:
   - Use a lazily-connected `MongoClient` from `AppConfig.mongodbUri`, with `serverSelectionTimeoutMS` = data-model.md AppConfig.healthDbTimeoutMs.
   - Run `db.admin().command({ ping: 1 })`, measuring `latencyMs` with `performance.now()`.
@@ -177,11 +177,11 @@ idempotent.
   - Log the raw error with the JSON logger and redact the URI.
   - Close the client in `onModuleDestroy`.
 - [ ] T045 [US5] Implement `DatabaseHealthIndicator` in `src/contexts/platform/interface/http/database.health-indicator.ts`, using Terminus' `HealthIndicatorService` and calling `CheckReadinessUseCase`, until T034 passes
-- [ ] T046 [US5] Implement `HealthController` in `src/contexts/platform/interface/http/health.controller.ts`, with `@Get('health/live')` returning an empty Terminus check and `@Get('health/ready')` running `DatabaseHealthIndicator`, until T035 passes (contracts/health-api.yaml)
-- [ ] T047 [US5] Create `PlatformModule` in `src/contexts/platform/platform.module.ts`, importing `TerminusModule` and binding `DATABASE_PROBE` → `MongoDatabaseProbe`, as a composition root only. Wire `ConfigModule` + `PlatformModule` into `src/app.module.ts`
+- [ ] T046 [US5] Implement `HealthController` in `src/contexts/platform/interface/http/health.controller.ts`, with `@Get('health/live')` returning an empty Terminus check and `@Get('health/ready')` running `DatabaseHealthIndicator`, until T035 passes (contracts/health-api.yaml). Status mapping per data-model.md Health Report.status: `/health/live` → `ok`/200 always; `/health/ready` → `ok`/200 or `error`/503
+- [ ] T047 [US5] Create `PlatformModule` in `src/contexts/platform/platform.module.ts`, importing `TerminusModule` and binding `DATABASE_PROBE` → `MongoDatabaseProbe`, as a composition root only. Register the use case with `{ provide: CheckReadinessUseCase, useFactory: (probe) => new CheckReadinessUseCase(probe), inject: [DATABASE_PROBE] }`. Wire `ConfigModule` + `PlatformModule` into `src/app.module.ts`
 - [ ] T048 [US5] Delete the scaffold files `src/app.controller.ts`, `src/app.service.ts`, `src/app.controller.spec.ts` and `test/app.e2e-spec.ts`. Confirm that `pnpm arch:check`, `pnpm typecheck` and `pnpm lint` still pass
 - [ ] T049 [US5] Make T036, T037 and T038 pass with `pnpm db:up && pnpm test:e2e`
-- [ ] T050 [P] [US5] Create a multi-stage `Dockerfile` (builder: pnpm install --frozen-lockfile + build; runtime: node 26 slim, non-root user, `pnpm install --prod --frozen-lockfile`, `CMD ["node","dist/main.js"]`) and a `.dockerignore` excluding `node_modules`, `dist`, `coverage`, `.env` and `.git`. Then verify `compose --profile app up --wait` serves `/health/ready` 200
+- [ ] T050 [P] [US5] Create a multi-stage `Dockerfile` (`ARG NODE_VERSION` whose default equals `.nvmrc`, passed by `scripts/compose.sh` and CI; builder: `node:${NODE_VERSION}-slim`, pnpm install --frozen-lockfile + build; runtime: `node:${NODE_VERSION}-slim`, non-root user, `pnpm install --prod --frozen-lockfile --ignore-scripts`, `CMD ["node","dist/main.js"]`) and a `.dockerignore` excluding `node_modules`, `dist`, `coverage`, `.env` and `.git`. Add `test/meta/node-version.spec.ts` asserting that the Dockerfile default `NODE_VERSION` equals `.nvmrc` (spec FR-012). Then verify `compose up --wait` serves `/health/ready` 200
 - [ ] T051 [P] [US5] Write `docs/adr/0003-mongodb-probe-without-orm.md` (research.md R9, plan.md Complexity Tracking #2, with its re-evaluation trigger)
 
 **Checkpoint**: quickstart.md V5 and V6 pass. All US5 tests are green.
@@ -209,20 +209,20 @@ a deliberately failing unit test makes only `gate-5-unit-coverage` fail and bloc
 
 ### Implementation for User Story 1
 
-- [ ] T054 [US1] Implement `scripts/check-audit-exceptions.ts` (Zod schema per data-model.md Audit Exception Record; run directly with Node's native type stripping). It fails on expired, malformed or duplicate entries, then writes the active GHSA ids into the pnpm 12 audit ignore setting in `pnpm-workspace.yaml`. Resolve the research.md R13 [VERIFY] for the exact key name. Make T052 pass
+- [ ] T054 [US1] Implement `scripts/check-audit-exceptions.ts` (Zod schema implementing data-model.md AuditException.id, AuditException.severity, AuditException.reason, AuditException.owner, AuditException.createdAt, AuditException.expiresAt and AuditException.issue, plus AuditExceptionFile.version; run directly with Node's native type stripping). It fails on expired, malformed or duplicate entries, then writes the active GHSA ids into the pnpm 12 audit ignore setting in `pnpm-workspace.yaml`. Resolve the research.md R13 [VERIFY] for the exact key name. Make T052 pass
 - [ ] T055 [US1] Create `security/audit-exceptions.json` as `{ "version": 1, "exceptions": [] }` (data-model.md AuditExceptionFile.version), and implement the `audit:check` script = `node scripts/check-audit-exceptions.ts && pnpm audit --audit-level high`. Run it locally and fix or except any current finding
 - [ ] T056 [US1] Implement the `verify` script in `package.json` as `pnpm typecheck && pnpm lint && pnpm format:check && pnpm arch:check && pnpm test:cov && pnpm audit:check` (contracts/ci-gates.md aggregate command)
 - [ ] T057 [US1] Create `.github/workflows/ci.yml` per contracts/ci-gates.md and research.md R12:
   - Triggers: `pull_request` → `main`, `push` with `branches-ignore: [main]`, `workflow_dispatch`.
   - `permissions: contents: read`; `concurrency` `ci-${{ github.ref }}` with cancel-in-progress.
-  - Seven jobs named exactly as data-model.md Quality Gate.id, each with `timeout-minutes: 10`.
+  - Seven jobs named exactly as data-model.md Quality Gate.id, declared in data-model.md Quality Gate.order 1–7, with dependencies per data-model.md Quality Gate.needs, and all blocking per data-model.md Quality Gate.blocking (no `continue-on-error`), each with `timeout-minutes: 10`.
   - Shared steps: checkout, `pnpm/action-setup`, `setup-node` (`node-version-file: .nvmrc`, `cache: pnpm`), `pnpm install --frozen-lockfile`.
   - Gate 1 additionally fails if `package-lock.json` or `yarn.lock` exists.
   - Gate 6 runs `docker compose up -d --wait mongo`, then `pnpm test:e2e` with `MONGODB_URI`, then `docker compose down -v` under `if: always()`.
   - Pin every action to its full commit SHA, with a version comment (`actions/checkout` v7.0.1, `actions/setup-node` v7.1.0, `pnpm/action-setup` v6.1.1); resolve the SHAs with `gh api repos/<owner>/<repo>/git/ref/tags/<tag>`.
   - Make T053 pass.
 - [ ] T058 [US1] Create the idempotent `scripts/apply-branch-protection.sh` (`set -euo pipefail`). It runs `gh api -X PUT repos/{owner}/{repo}/branches/main/protection` and keeps every current setting (PR required with 0 approvals, `dismiss_stale_reviews`, `enforce_admins`, linear history, conversation resolution, no force pushes, no deletions) while adding `required_status_checks: { strict: true, contexts: [seven gate ids] }` (research.md R14)
-- [ ] T059 [US1] Push the branch, open the PR to `main` and confirm that all seven checks appear and pass within 10 minutes (SC-003). Then run `scripts/apply-branch-protection.sh` and verify with `gh api .../protection --jq '.required_status_checks.contexts'` (quickstart.md V8 steps 1–2)
+- [ ] T059 [US1] Push the branch, open the PR to `main` and confirm that all seven checks appear and pass within 10 minutes (SC-003). The PR description MUST list the touched principles (I, III, V, VI, VII, VIII, Stack, Workflow) per constitution Governance › Compliance review, and link spec.md and plan.md. Then run `scripts/apply-branch-protection.sh` and verify with `gh api .../protection --jq '.required_status_checks.contexts'` (quickstart.md V8 steps 1–2)
 - [ ] T060 [US1] Negative check, per quickstart.md V8 step 3: push a commit with a failing unit test, confirm that only `gate-5-unit-coverage` fails and the PR is blocked, then revert the commit
 - [ ] T061 [P] [US1] Write `docs/adr/0001-typescript-6.md` (research.md R1: why not TS 7, and the upgrade trigger: ts-jest and typescript-eslint peer ranges)
 
@@ -331,10 +331,10 @@ it.
 - Every data-model.md constrained field is cited in at least one implementing task:
   - AppConfig.* → T012, T013, T036, T044.
   - ProbeResult.* → T032, T034, T042, T044.
-  - Quality Gate.* → T010, T053, T057.
-  - Layer Rule names → T027, T029.
-  - AuditExceptionFile / AuditException.* → T052, T054, T055.
-  - Health Report → T033, T035.
+  - Quality Gate.id, .order, .needs, .blocking → T057 (tests: T053); Quality Gate.localCommand → T010.
+  - Layer Rule names → T029 (fixtures: T027).
+  - AuditException.id, .severity, .reason, .owner, .createdAt, .expiresAt, .issue → T054 (tests: T052); AuditExceptionFile.version → T054, T055.
+  - Health Report.status → T046 (tests: T033, T035).
 - Stop at any checkpoint to validate a story independently.
 - No `eslint-disable`, `@ts-ignore` or `any` escapes anywhere. If a tool forces one, record it in
   plan.md Complexity Tracking first.

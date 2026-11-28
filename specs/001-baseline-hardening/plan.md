@@ -32,18 +32,20 @@ exists. It has six parts:
 - Runtime: NestJS 11.2.12 (common, core, platform-express), `@nestjs/terminus` 11.1.1,
   `mongodb` 7.x, `zod` 4.x.
 - Development: pnpm 12.23, ESLint 9 + typescript-eslint 8.74 (`strictTypeChecked`),
-  Prettier 3, dependency-cruiser 18, Jest 30 + ts-jest 29.4, supertest 7.
+  Prettier 3, dependency-cruiser 18, Jest 30 + ts-jest 29.4, supertest 7, `yaml` (parse the CI
+  workflow and OpenAPI in tests) and `ajv` (validate health responses against
+  `contracts/health-api.yaml`).
 
 **Storage**: MongoDB 8.0.38, single-node replica set (`rs0`) via `compose.yaml`. No ORM in this
 feature; Prisma stays under `TODO(PRISMA_MONGODB_SUPPORT)`.
 
 **Testing**:
 
-- Jest `unit` project: `src/**/*.spec.ts`, `test/meta`, `test/architecture`.
+- Jest `unit` project: `src/**/*.spec.ts`, `test/meta`, `test/architecture`, `test/contract`.
 - Jest `e2e` project: `test/e2e`, against a real replica set.
 - Coverage thresholds built dynamically (research R7).
 
-**Target Platform**: Linux container (multi-stage `Dockerfile`, optional compose profile `app`)
+**Target Platform**: Linux container (multi-stage `Dockerfile`, compose service `app`)
 and GitHub-hosted `ubuntu-latest` runners. Local development on macOS with Podman or Docker.
 
 **Project Type**: Web service (single NestJS application, hexagonal monolith with bounded
@@ -82,8 +84,8 @@ endpoints. Seven CI jobs.
 | **Stack: NestJS 11 latest patch, identical across `@nestjs/*`** | Exact 11.2.12, plus a meta test asserting identical versions. | ✅ |
 | **Stack: Prisma as ORM** | The readiness probe uses the `mongodb` driver directly, not Prisma → Complexity Tracking #2. | ⚠️ justified |
 | **Stack: MongoDB replica set locally and in CI** | `compose.yaml` used by `pnpm db:up` and by gate 6. | ✅ |
-| **Stack: single `docker compose up`** | `compose.yaml` at the root. The `app` profile adds the service. | ✅ |
-| **Workflow: CI gates, ADRs** | 7 gates per contract. ADRs: `docs/adr/0001-typescript-6.md`, `0002-dependency-cruiser.md`, `0003-mongodb-probe-without-orm.md`. | ✅ |
+| **Stack: single `docker compose up`** | `compose.yaml` at the root starts mongo + app. `pnpm db:up` targets only `mongo` for local development. | ✅ |
+| **Workflow: CI gates, ADRs** | 7 gates per contract. ADRs: `docs/adr/0001-typescript-6.md`, `0002-dependency-cruiser.md`, `0003-mongodb-probe-without-orm.md`, `0004-package-manager-enforcement.md`, `0005-local-container-runtime.md`. | ✅ |
 
 **Initial gate result**: PASS. 3 items are recorded in Complexity Tracking; none are unjustified
 violations.
@@ -113,8 +115,8 @@ specs/001-baseline-hardening/
 .github/workflows/ci.yml                 # 7 gate jobs (contracts/ci-gates.md)
 .dependency-cruiser.cjs                  # Layer rules (data-model §3)
 .env.example                             # Every variable (contracts/configuration.md)
-compose.yaml                             # mongo (replica set) + optional `app` profile
-Dockerfile, .dockerignore                # Multi-stage build for the `app` profile
+compose.yaml                             # mongo (replica set) + app
+Dockerfile, .dockerignore                # Multi-stage build for the `app` service (NODE_VERSION from .nvmrc)
 eslint.config.mjs                        # strictTypeChecked, no-any, no default export
 jest.config.ts                           # unit project + dynamic coverage thresholds
 package.json                             # packageManager, devEngines, exact @nestjs/* pins, scripts
@@ -122,7 +124,7 @@ pnpm-lock.yaml                           # replaces package-lock.json
 pnpm-workspace.yaml                      # pnpm settings (audit ignore list, allowed builds)
 tsconfig.json, tsconfig.build.json       # strict flags; no baseUrl
 README.md                                # Rewritten (FR-026)
-docs/adr/0001..0003-*.md                 # Decision records
+docs/adr/0001..0005-*.md                 # Decision records
 security/audit-exceptions.json           # Empty exceptions list (data-model §2)
 scripts/
 ├── check-audit-exceptions.ts            # Run with Node's native type stripping

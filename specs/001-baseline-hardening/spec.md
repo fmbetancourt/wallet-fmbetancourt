@@ -201,7 +201,7 @@ reports ready.
 **Continuous integration**
 
 - **FR-009**: An automated pipeline MUST run on every pull request targeting `main` and on every
-  push to any branch.
+  push to any branch other than `main` (`main` only changes through merged pull requests).
 - **FR-010**: The pipeline MUST implement the seven constitution gates as separately reported
   checks: (1) frozen-lockfile install, (2) strict type-check, (3) lint and format check with zero
   warnings, (4) architecture boundary check, (5) unit and contract tests with coverage gates,
