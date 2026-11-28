@@ -200,7 +200,7 @@ a deliberately failing unit test makes only `gate-5-unit-coverage` fail and bloc
 
 ### Tests for User Story 1
 
-- [ ] T052 [P] [US1] Write a failing test in `test/meta/audit-exceptions.spec.ts` for the validator exported from `scripts/check-audit-exceptions.ts`. Cover data-model.md AuditExceptionFile.version, AuditException.id (GHSA regex), AuditException.severity, AuditException.reason (≥ 20 chars), AuditException.owner, AuditException.createdAt, AuditException.expiresAt (> createdAt, ≤ +90 days, expired → failure) and AuditException.issue (optional URL); rejection of duplicate ids; and acceptance of an empty list
+- [X] T052 [P] [US1] Write a failing test in `test/meta/audit-exceptions.spec.ts` for the validator exported from `scripts/check-audit-exceptions.ts`. Cover data-model.md AuditExceptionFile.version, AuditException.id (GHSA regex), AuditException.severity, AuditException.reason (≥ 20 chars), AuditException.owner, AuditException.createdAt, AuditException.expiresAt (> createdAt, ≤ +90 days, expired → failure) and AuditException.issue (optional URL); rejection of duplicate ids; and acceptance of an empty list
 - [ ] T053 [P] [US1] Write a failing test in `test/meta/ci-workflow.spec.ts`. It parses `.github/workflows/ci.yml` (with the `yaml` package added as an exact-pinned dev dependency) and asserts:
   - The seven job names equal data-model.md Quality Gate.id for gates 1–7 (contracts/ci-gates.md).
   - Every gate except gate 1 lists `gate-1-install` in `needs` (data-model.md Quality Gate.needs).
@@ -211,9 +211,9 @@ a deliberately failing unit test makes only `gate-5-unit-coverage` fail and bloc
 
 ### Implementation for User Story 1
 
-- [ ] T054 [US1] Implement `scripts/check-audit-exceptions.ts` (Zod schema implementing data-model.md AuditException.id, AuditException.severity, AuditException.reason, AuditException.owner, AuditException.createdAt, AuditException.expiresAt and AuditException.issue, plus AuditExceptionFile.version; run directly with Node's native type stripping). It fails on expired, malformed or duplicate entries, then writes the active GHSA ids into the pnpm 12 audit ignore setting in `pnpm-workspace.yaml`. Resolve the research.md R13 [VERIFY] for the exact key name. Make T052 pass
-- [ ] T055 [US1] Create `security/audit-exceptions.json` as `{ "version": 1, "exceptions": [] }` (data-model.md AuditExceptionFile.version), and implement the `audit:check` script = `node scripts/check-audit-exceptions.ts && pnpm audit --audit-level high`. Run it locally and fix or except any current finding
-- [ ] T056 [US1] Implement the `verify` script in `package.json` as `pnpm typecheck && pnpm lint && pnpm format:check && pnpm arch:check && pnpm test:cov && pnpm audit:check` (contracts/ci-gates.md aggregate command)
+- [X] T054 [US1] Implement `scripts/check-audit-exceptions.ts` (Zod schema implementing data-model.md AuditException.id, AuditException.severity, AuditException.reason, AuditException.owner, AuditException.createdAt, AuditException.expiresAt and AuditException.issue, plus AuditExceptionFile.version; run directly with Node's native type stripping). It fails on expired, malformed or duplicate entries, then writes the active GHSA ids into the pnpm 12 audit ignore setting in `pnpm-workspace.yaml`. Resolve the research.md R13 [VERIFY] for the exact key name. Make T052 pass
+- [X] T055 [US1] Create `security/audit-exceptions.json` as `{ "version": 1, "exceptions": [] }` (data-model.md AuditExceptionFile.version), and implement the `audit:check` script = `node scripts/check-audit-exceptions.ts && pnpm audit --audit-level high`. Run it locally and fix or except any current finding
+- [X] T056 [US1] Implement the `verify` script in `package.json` as `pnpm typecheck && pnpm lint && pnpm format:check && pnpm arch:check && pnpm test:cov && pnpm audit:check` (contracts/ci-gates.md aggregate command)
 - [ ] T057 [US1] Create `.github/workflows/ci.yml` per contracts/ci-gates.md and research.md R12:
   - Triggers: `pull_request` → `main`, `push` with `branches-ignore: [main]`, `workflow_dispatch`.
   - `permissions: contents: read`; `concurrency` `ci-${{ github.ref }}` with cancel-in-progress.

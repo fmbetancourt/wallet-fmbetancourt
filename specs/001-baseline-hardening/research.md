@@ -259,6 +259,12 @@ has a validation step in [quickstart.md](./quickstart.md).
   - The gate runs the script first, then `pnpm audit`.
 - **Rationale**: pnpm's ignore list has no expiry, so the script adds the expiry rule required by
   Constitution V.
+- **Verified (T054)**: pnpm 12 reads `auditConfig.ignoreGhsas` from `pnpm-workspace.yaml`, and
+  `pnpm audit --ignore <GHSA>` persists ids there. The script owns that key and mirrors only the
+  active exceptions. It lives in `scripts/` with a nested `package.json` (`"type": "module"`), so
+  Node runs it as native ESM via type stripping; its test calls the CLI as a child process.
+  Baseline on 2026-11-27: 2 moderate advisories (`glob`, `minimatch`, both dev tooling), none
+  high or critical.
 - **Alternatives considered**: OSV-Scanner. It is broader, but needs another binary in CI.
   Revisit if `pnpm audit` proves unreliable.
 
