@@ -31,18 +31,22 @@ exists. It has six parts:
 
 - Runtime: NestJS 11.2.12 (common, core, platform-express), `@nestjs/terminus` 11.1.1,
   `mongodb` 7.x, `zod` 4.x.
-- Development: pnpm 12.23, ESLint 9 + typescript-eslint 8.74 (`strictTypeChecked`),
-  Prettier 3, dependency-cruiser 18, Jest 30 + ts-jest 29.4, supertest 7, `yaml` (parse the CI
-  workflow and OpenAPI in tests) and `ajv` (validate health responses against
-  `contracts/health-api.yaml`).
+- Development: pnpm 12.23, ESLint 10 + typescript-eslint 8.74 (`strictTypeChecked`; ESLint 9 is
+  no longer supported, research R3), Prettier 3, dependency-cruiser 18, Jest 30 + ts-jest 29.4,
+  supertest 7, `yaml` (parse the CI workflow and OpenAPI in tests) and `ajv` (validate health
+  responses against `contracts/health-api.yaml`). No `ts-node`: on Node 26, Jest loads
+  `jest.config.mts` through Node's native type stripping (research R8).
 
 **Storage**: MongoDB 8.0.38, single-node replica set (`rs0`) via `compose.yaml`. No ORM in this
 feature; Prisma stays under `TODO(PRISMA_MONGODB_SUPPORT)`.
 
 **Testing**:
 
-- Jest `unit` project: `src/**/*.spec.ts`, `test/meta`, `test/architecture`, `test/contract`.
-- Jest `e2e` project: `test/e2e`, against a real replica set.
+- Jest `unit` config (`jest.config.mts`): `src/**/*.spec.ts`, `test/meta`, `test/architecture`,
+  `test/contract`. ESLint, dependency-cruiser and the audit script are exercised as child
+  processes, because the Jest VM cannot `import()` ESM-only tools.
+- Jest `e2e` config (`test/e2e/jest-e2e.config.ts`): `test/e2e`, against a real replica set, run
+  with `--experimental-vm-modules` (MongoDB driver 7 loads `os` via dynamic `import()`).
 - Coverage thresholds built dynamically (research R7).
 
 **Target Platform**: Linux container (multi-stage `Dockerfile`, compose service `app`)
@@ -80,7 +84,7 @@ endpoints. Seven CI jobs.
 | **VI. Resilience & Budgets** | The readiness probe has a bounded timeout and liveness has no dependency checks, so a DB outage does not cause a restart loop. No outbound provider clients yet. | ✅ |
 | **VII. Observability** | Delivers `/health/live` and `/health/ready`. Turns on Nest's built-in JSON logger (`ConsoleLogger` `json: true`) so logs are structured from day one. Metrics and correlation IDs are deferred to the first sync feature → Complexity Tracking #3. | ✅ (1 justified deferral) |
 | **VIII. Type Safety & Clean Code** | This is the core purpose of the feature: strict flags, `any` banned, default exports banned, zero warnings. | ✅ |
-| **Stack: pnpm** | Only `pnpm-lock.yaml`; `devEngines` + `only-allow` reject other managers. | ✅ |
+| **Stack: pnpm** | Only `pnpm-lock.yaml`; `devEngines` rejects npm, yarn rejects the `packageManager` field, and the offline `scripts/only-pnpm.cjs` preinstall guard covers the rest (ADR 0004). | ✅ |
 | **Stack: NestJS 11 latest patch, identical across `@nestjs/*`** | Exact 11.2.12, plus a meta test asserting identical versions. | ✅ |
 | **Stack: Prisma as ORM** | The readiness probe uses the `mongodb` driver directly, not Prisma → Complexity Tracking #2. | ⚠️ justified |
 | **Stack: MongoDB replica set locally and in CI** | `compose.yaml` used by `pnpm db:up` and by gate 6. | ✅ |
@@ -113,21 +117,28 @@ specs/001-baseline-hardening/
 
 ```text
 .github/workflows/ci.yml                 # 7 gate jobs (contracts/ci-gates.md)
+.github/actions/setup/action.yml         # Shared composite setup (pnpm, Node from .nvmrc, cache, install)
 .dependency-cruiser.cjs                  # Layer rules (data-model §3)
 .env.example                             # Every variable (contracts/configuration.md)
-compose.yaml                             # mongo (replica set) + app
+compose.yaml                             # mongo (replica set) + app (NODE_VERSION build arg forwarded)
 Dockerfile, .dockerignore                # Multi-stage build for the `app` service (NODE_VERSION from .nvmrc)
-eslint.config.mjs                        # strictTypeChecked, no-any, no default export
-jest.config.ts                           # unit project + dynamic coverage thresholds
+eslint.config.mjs                        # ESLint 10, strictTypeChecked, no-any, no default export
+jest.config.mts                          # unit config + dynamic coverage thresholds (ESM)
+.prettierignore                          # Excludes Spec Kit, agent tooling and fixtures
 package.json                             # packageManager, devEngines, exact @nestjs/* pins, scripts
 pnpm-lock.yaml                           # replaces package-lock.json
 pnpm-workspace.yaml                      # pnpm settings (audit ignore list, allowed builds)
-tsconfig.json, tsconfig.build.json       # strict flags; no baseUrl
+tsconfig.json, tsconfig.build.json       # strict flags; no baseUrl; explicit types and rootDir (TS 6)
+tsconfig.eslint.json                     # typed-lint + typecheck scope (src, test, scripts, configs)
+tsconfig.scripts.json                    # scripts/ as native ESM (erasableSyntaxOnly)
 README.md                                # Rewritten (FR-026)
 docs/adr/0001..0005-*.md                 # Decision records
 security/audit-exceptions.json           # Empty exceptions list (data-model §2)
 scripts/
+├── package.json                         # {"type": "module"}: native ESM scope for scripts
 ├── check-audit-exceptions.ts            # Run with Node's native type stripping
+├── only-pnpm.cjs                        # Offline preinstall guard (ADR 0004)
+├── compose.sh                           # Docker Compose or Podman; exports NODE_VERSION from .nvmrc
 └── apply-branch-protection.sh           # Idempotent gh api call (FR-014)
 
 src/
@@ -158,15 +169,25 @@ src/
 test/
 ├── e2e/
 │   ├── jest-e2e.config.ts
+│   ├── support/e2e-config.ts            # Shared AppConfig and URIs for e2e
 │   ├── health.e2e-spec.ts               # live/ready contract, 503 path
+│   ├── mongo-database-probe.e2e-spec.ts # Port contract against the real adapter
 │   └── replica-set.e2e-spec.ts          # Multi-document transaction succeeds
 ├── contract/
 │   └── database-probe.contract.ts       # Shared suite: fake + Mongo adapter (adapter run in e2e)
 ├── architecture/
 │   ├── boundaries.spec.ts               # Each fixture triggers exactly its rule
 │   └── fixtures/<rule-name>/...         # Excluded from main cruise
+├── support/
+│   └── coverage-thresholds.ts           # Dynamic per-layer thresholds (research R7)
 └── meta/
-    └── nest-versions.spec.ts            # All runtime @nestjs/* identical and exact
+    ├── nest-versions.spec.ts            # All runtime @nestjs/* identical and exact
+    ├── package-manager.spec.ts          # pnpm-only enforcement
+    ├── lint-rules.spec.ts               # Lint rules fire as errors (fixtures/lint)
+    ├── coverage-thresholds.spec.ts
+    ├── node-version.spec.ts             # Dockerfile, compose, CI follow .nvmrc
+    ├── audit-exceptions.spec.ts         # Exception file rules via the CLI
+    └── ci-workflow.spec.ts              # Gate ids, pins, triggers, protection script
 ```
 
 Removed: `src/app.controller.ts`, `src/app.service.ts`, `src/app.controller.spec.ts`,

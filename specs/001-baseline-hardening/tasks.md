@@ -340,3 +340,10 @@ it.
 - Stop at any checkpoint to validate a story independently.
 - No `eslint-disable`, `@ts-ignore` or `any` escapes anywhere. If a tool forces one, record it in
   plan.md Complexity Tracking first.
+
+---
+
+## Phase 9: Convergence
+
+- [X] T066 Align plan.md Technical Context, Constitution Check and Project Structure with the implemented toolchain (ESLint 10 instead of 9, `jest.config.mts` loaded by Node type stripping with no `ts-node`, `scripts/only-pnpm.cjs` instead of `only-allow`, `scripts/package.json` ESM scope, `test/support/` and `test/e2e/support/` helpers, `.github/actions/setup/` composite action) so the plan matches the decisions already recorded in research.md R3, R4, R8 and ADR 0004 per plan: technical context (contradicts)
+- [X] T067 Either pass `NODE_VERSION` from `.nvmrc` to the Docker build in `scripts/compose.sh` and `.github/workflows/ci.yml`, or amend T050's wording to state that the tested `ARG NODE_VERSION` default in `Dockerfile` is the single source (guarded by `test/meta/node-version.spec.ts`) per FR-012 (partial)

@@ -87,6 +87,8 @@ jobs:
       - uses: ./.github/actions/setup
       # Builds the app image and waits for both healthchecks: proves `docker compose up`
       # (constitution Stack › Containerization) on every PR.
+      - name: Use the .nvmrc Node version for the app image
+        run: echo "NODE_VERSION=$(sed 's/^v//' .nvmrc)" >> "$GITHUB_ENV"
       - name: Start MongoDB replica set and app
         run: docker compose up -d --wait --build
       - name: Check app readiness from the container
