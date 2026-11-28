@@ -128,14 +128,14 @@ fixture triggers exactly its rule.
 
 ### Tests for User Story 4
 
-- [ ] T027 [P] [US4] Create violating fixtures under `test/architecture/fixtures/`, one folder per rule in data-model.md Layer Rule (rule names `domain-is-pure`, `application-no-infrastructure`, `no-cross-context-infrastructure`, `shared-domain-is-pure`, `no-circular`). Each folder mirrors the `src/contexts/<ctx>/<layer>/` shape (e.g. `fixtures/domain-is-pure/src/contexts/demo/domain/bad.ts` importing `@nestjs/common`)
-- [ ] T028 [US4] Write a failing test in `test/architecture/boundaries.spec.ts`. For each fixture folder, it runs dependency-cruiser's `cruise()` API with the project config against that folder and asserts that exactly one violation is reported, with `rule.name` equal to the folder name. It also asserts that the real `src/` tree yields zero violations (SC-006, FR-019)
+- [X] T027 [P] [US4] Create violating fixtures under `test/architecture/fixtures/`, one folder per rule in data-model.md Layer Rule (rule names `domain-is-pure`, `application-no-infrastructure`, `no-cross-context-infrastructure`, `shared-domain-is-pure`, `no-circular`). Each folder mirrors the `src/contexts/<ctx>/<layer>/` shape (e.g. `fixtures/domain-is-pure/src/contexts/demo/domain/bad.ts` importing `@nestjs/common`)
+- [X] T028 [US4] Write a failing test in `test/architecture/boundaries.spec.ts`. For each fixture folder, it runs dependency-cruiser's `cruise()` API with the project config against that folder and asserts that exactly one violation is reported, with `rule.name` equal to the folder name. It also asserts that the real `src/` tree yields zero violations (SC-006, FR-019)
 
 ### Implementation for User Story 4
 
-- [ ] T029 [US4] Create `.dependency-cruiser.cjs` with the five forbidden rules of data-model.md Layer Rule, named exactly `domain-is-pure`, `application-no-infrastructure`, `no-cross-context-infrastructure`, `shared-domain-is-pure` and `no-circular` (path regexes with `$1` back-references for "same context"). Set `options.exclude` to `test/architecture/fixtures`, use `tsConfig: { fileName: 'tsconfig.json' }`, and set the reporter to `err-long` (research.md R6)
-- [ ] T030 [US4] Replace the `arch:check` placeholder script in `package.json` with `depcruise src --config .dependency-cruiser.cjs --output-type err-long`, and make T028 pass
-- [ ] T031 [P] [US4] Write `docs/adr/0002-dependency-cruiser.md` (decision, alternatives and consequences, from research.md R6)
+- [X] T029 [US4] Create `.dependency-cruiser.cjs` with the five forbidden rules of data-model.md Layer Rule, named exactly `domain-is-pure`, `application-no-infrastructure`, `no-cross-context-infrastructure`, `shared-domain-is-pure` and `no-circular` (path regexes with `$1` back-references for "same context"). Set `options.exclude` to `test/architecture/fixtures`, use `tsConfig: { fileName: 'tsconfig.json' }`, and set the reporter to `err-long` (research.md R6)
+- [X] T030 [US4] Replace the `arch:check` placeholder script in `package.json` with `depcruise src --config .dependency-cruiser.cjs --output-type err-long`, and make T028 pass
+- [X] T031 [P] [US4] Write `docs/adr/0002-dependency-cruiser.md` (decision, alternatives and consequences, from research.md R6)
 
 **Checkpoint**: quickstart.md V3 passes. T028 is green.
 
