@@ -105,14 +105,14 @@ rejected, and the four `@nestjs/*` runtime packages resolve to the same exact 11
 
 ### Tests for User Story 3
 
-- [ ] T022 [P] [US3] Write a failing meta test in `test/meta/nest-versions.spec.ts`. It reads `package.json` and asserts that `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express` and `@nestjs/testing` are declared with an identical exact semver (no range operator) whose major is 11. It also reads each package's installed `package.json` via `require.resolve` and asserts the installed versions equal the declared one (research.md R5)
-- [ ] T023 [P] [US3] Write a failing meta test in `test/meta/package-manager.spec.ts`. It asserts `package.json#packageManager` starts with `pnpm@12.`; `devEngines.packageManager.name === 'pnpm'` with `onFail: 'error'`; `scripts.preinstall` is `npx -y only-allow@1.2.2 pnpm`; and `package-lock.json` and `yarn.lock` do not exist at the repository root
+- [X] T022 [P] [US3] Write a failing meta test in `test/meta/nest-versions.spec.ts`. It reads `package.json` and asserts that `@nestjs/common`, `@nestjs/core`, `@nestjs/platform-express` and `@nestjs/testing` are declared with an identical exact semver (no range operator) whose major is 11. It also reads each package's installed `package.json` via `require.resolve` and asserts the installed versions equal the declared one (research.md R5)
+- [X] T023 [P] [US3] Write a failing meta test in `test/meta/package-manager.spec.ts`. It asserts `package.json#packageManager` starts with `pnpm@12.`; `devEngines.packageManager.name === 'pnpm'` with `onFail: 'error'`; `scripts.preinstall` is `node scripts/only-pnpm.cjs` (see ADR 0004); and `package-lock.json` and `yarn.lock` do not exist at the repository root
 
 ### Implementation for User Story 3
 
-- [ ] T024 [US3] Add `"devEngines": { "packageManager": { "name": "pnpm", "onFail": "error" } }` and `"preinstall": "npx -y only-allow@1.2.2 pnpm"` to `package.json` (research.md R4)
-- [ ] T025 [US3] Resolve research.md R4 [VERIFY] manually. In a temporary clone, run `npm install` and confirm it fails with a message naming pnpm; run `pnpm install --frozen-lockfile` and confirm `git status --porcelain` is empty. Record the observed npm/pnpm versions and outcome in `docs/adr/0004-package-manager-enforcement.md`
-- [ ] T026 [US3] Make T022 and T023 pass. If needed, re-run `pnpm install` so that the lockfile reflects the exact pins, and commit `pnpm-lock.yaml`
+- [X] T024 [US3] Add `"devEngines": { "packageManager": { "name": "pnpm", "onFail": "error" } }` and `"preinstall": "node scripts/only-pnpm.cjs"` to `package.json` (research.md R4; the planned `npx -y only-allow` breaks pnpm installs, see ADR 0004)
+- [X] T025 [US3] Resolve research.md R4 [VERIFY] manually. In a temporary clone, run `npm install` and confirm it fails with a message naming pnpm; run `pnpm install --frozen-lockfile` and confirm `git status --porcelain` is empty. Record the observed npm/pnpm versions and outcome in `docs/adr/0004-package-manager-enforcement.md`
+- [X] T026 [US3] Make T022 and T023 pass. If needed, re-run `pnpm install` so that the lockfile reflects the exact pins, and commit `pnpm-lock.yaml`
 
 **Checkpoint**: quickstart.md V1 passes. T022 and T023 are green.
 

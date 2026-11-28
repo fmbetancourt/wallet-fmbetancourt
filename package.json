@@ -6,6 +6,7 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
+    "preinstall": "node scripts/only-pnpm.cjs",
     "build": "nest build",
     "start": "nest start --exec \"node --env-file-if-exists=.env\"",
     "start:dev": "nest start --watch --exec \"node --env-file-if-exists=.env\"",
@@ -63,5 +64,11 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0"
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.23.0",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "onFail": "error"
+    }
+  }
 }

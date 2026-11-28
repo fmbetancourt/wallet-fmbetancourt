@@ -75,6 +75,9 @@ has a validation step in [quickstart.md](./quickstart.md).
     - `devEngines.packageManager` `{ name: "pnpm", onFail: "error" }`, which npm ≥ 10.9 enforces
       **[VERIFY]**.
     - `"preinstall": "npx -y only-allow@1.2.2 pnpm"` as a fallback for yarn and older npm.
+    - **Verified and changed (T025, ADR 0004)**: `devEngines` rejects npm, and yarn 1.22 rejects the
+      `packageManager` field. `npx` is npm, so `npx only-allow` fails inside the project and broke
+      `pnpm install`; it was replaced by the offline guard `node scripts/only-pnpm.cjs`.
   - pnpm settings (`auditConfig`, allowed dependency build scripts) live in `pnpm-workspace.yaml`,
     as pnpm ≥ 10 expects. **Verified (T003)**: pnpm 12 fails install with `ERR_PNPM_IGNORED_BUILDS`
     on unapproved build scripts; approvals live under `allowBuilds:` (`'@parcel/watcher': false`,
