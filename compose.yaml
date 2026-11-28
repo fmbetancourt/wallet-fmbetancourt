@@ -1,0 +1,56 @@
+# Local environment (constitution Stack › Containerization; research.md R11).
+# `docker compose up` (or `podman compose up`) starts MongoDB as a single-node replica set and the
+# app. `pnpm db:up` starts only MongoDB for local development and e2e tests.
+name: wallet-sync
+
+services:
+  mongo:
+    image: mongo:8.0.38
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+    # Loopback only: the database has no authentication locally (plan.md Complexity Tracking #1).
+    ports:
+      - '127.0.0.1:${MONGO_PORT:-27017}:27017'
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # Idempotent: initiates the replica set on first start, then waits for a writable primary.
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - >-
+          try { rs.status() } catch (e) {
+          rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }) };
+          if (!db.hello().isWritablePrimary) { quit(1) }
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+
+  app:
+    build:
+      context: .
+    environment:
+      NODE_ENV: production
+      PORT: '3000'
+      MONGODB_URI: mongodb://mongo:27017/wallet?directConnection=true
+    ports:
+      - '127.0.0.1:${PORT:-3000}:3000'
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      # The slim image has no curl; Node's built-in fetch checks readiness.
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3000/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+volumes:
+  mongo-data: {}

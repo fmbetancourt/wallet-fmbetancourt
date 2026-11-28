@@ -24,10 +24,10 @@
     "test:e2e": "jest -c test/e2e/jest-e2e.config.ts",
     "arch:check": "depcruise src --config .dependency-cruiser.cjs --output-type err-long",
     "audit:check": "echo \"not implemented: T055\" && exit 1",
-    "db:up": "echo \"not implemented: T040\" && exit 1",
-    "db:stop": "echo \"not implemented: T040\" && exit 1",
-    "db:status": "echo \"not implemented: T040\" && exit 1",
-    "db:reset": "echo \"not implemented: T040\" && exit 1",
+    "db:up": "sh scripts/compose.sh up -d --wait mongo",
+    "db:stop": "sh scripts/compose.sh stop mongo",
+    "db:status": "sh scripts/compose.sh exec mongo mongosh --quiet --eval \"rs.status().myState\"",
+    "db:reset": "sh scripts/compose.sh down -v",
     "verify": "echo \"not implemented: T056\" && exit 1"
   },
   "dependencies": {
@@ -49,6 +49,7 @@
     "@types/jest": "^30.0.0",
     "@types/node": "26.6.11",
     "@types/supertest": "^6.0.2",
+    "ajv": "8.20.0",
     "dependency-cruiser": "18.9.0",
     "eslint": "10.16.0",
     "eslint-config-prettier": "10.1.9",
@@ -62,7 +63,8 @@
     "ts-loader": "^9.5.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0"
+    "typescript-eslint": "8.74.0",
+    "yaml": "2.9.1"
   },
   "packageManager": "pnpm@12.23.0",
   "devEngines": {

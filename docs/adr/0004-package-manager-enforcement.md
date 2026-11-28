@@ -39,4 +39,7 @@ pnpm 12.23.0 on Node 26.13.1.
 
 - Installs work offline and in Docker builds without fetching `only-allow`.
 - One fewer third-party package runs on every install.
+- npm refuses **every** command inside the project, including read-only ones such as
+  `npm view`. Use `pnpm view` instead. Docker builds install pnpm before copying
+  `package.json`.
 - `test/meta/package-manager.spec.ts` pins the exact enforcement configuration.
