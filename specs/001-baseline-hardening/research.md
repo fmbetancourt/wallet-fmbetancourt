@@ -18,7 +18,9 @@ has a validation step in [quickstart.md](./quickstart.md).
   `tsconfig.json` must drop `baseUrl` (no path aliases are used today).
 - **Implementation finding (T005)**: TS 6.0 also changes two defaults. `types` now defaults to
   `[]`, so `@types/node` and `@types/jest` must be listed explicitly; and `rootDir` defaults to
-  the tsconfig folder, so `tsconfig.build.json` sets `rootDir: ./src` to keep `dist/main.js`.
+  the tsconfig folder, so `tsconfig.build.json` sets `rootDir: ./src` to keep `dist/main.js`. TS 6 also errors (TS5011)
+  when `outDir` is set without an explicit `rootDir`, so the base `tsconfig.json` sets `rootDir: .`.
+  The incremental `.tsbuildinfo` goes to `dist/` and is gitignored.
   `@types/node` moves to 26.x to match the runtime.
 - **Alternatives considered**:
   - TS 5.9.3: also compatible, but one major further from the TS 7 migration.
