@@ -139,6 +139,8 @@ has a validation step in [quickstart.md](./quickstart.md).
   - `unit`: `src/**/*.spec.ts` plus `test/meta`, `test/architecture` and `test/contract`.
   - `e2e`: `test/e2e/**/*.e2e-spec.ts`, using its own config with `maxWorkers: 1`.
 - **Rationale**: Zero migration cost, and compatible with TS 6 (R1).
+- **Implementation finding (T008)**: `ts-node` 10.9.2 (exact pin) loads `jest.config.ts` under
+  TS 6.0.3 without issues, so no alternative config loader is needed.
 - **Alternatives considered**: Vitest. It is faster and ESM-native, but needs SWC for
   `emitDecoratorMetadata`, which adds risk unrelated to this feature.
 
