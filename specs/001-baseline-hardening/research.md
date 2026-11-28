@@ -225,6 +225,8 @@ has a validation step in [quickstart.md](./quickstart.md).
   Docker daemon or Compose v2 plugin. The compose file uses only Compose Spec features that
   `podman compose` supports. The quickstart documents both runtimes. **[VERIFY]** that
   `podman compose up --wait` honors healthchecks with the installed provider.
+- **Verified (T041, ADR 0005)**: with the Docker Compose v2 provider, `--wait` honors the
+  healthcheck; 10/10 cold starts healthy on the first attempt (7–8 s).
 
 ## R12. CI pipeline (FR-009–FR-016)
 

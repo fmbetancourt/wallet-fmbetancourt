@@ -21,7 +21,7 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest -c test/e2e/jest-e2e.config.ts",
+    "test:e2e": "NODE_OPTIONS='--experimental-vm-modules --disable-warning=ExperimentalWarning' jest -c test/e2e/jest-e2e.config.ts",
     "arch:check": "depcruise src --config .dependency-cruiser.cjs --output-type err-long",
     "audit:check": "echo \"not implemented: T055\" && exit 1",
     "db:up": "sh scripts/compose.sh up -d --wait mongo",
