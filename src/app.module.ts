@@ -1,6 +1,5 @@
 import { type DynamicModule, Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { PlatformModule } from './contexts/platform/platform.module';
 import { ConfigModule } from './shared/infrastructure/config/config.module';
 import type { AppConfig } from './shared/infrastructure/config/env.schema';
 
@@ -10,9 +9,7 @@ export class AppModule {
   public static forRoot(config: AppConfig): DynamicModule {
     return {
       module: AppModule,
-      imports: [ConfigModule.forRoot(config)],
-      controllers: [AppController],
-      providers: [AppService],
+      imports: [ConfigModule.forRoot(config), PlatformModule],
     };
   }
 }

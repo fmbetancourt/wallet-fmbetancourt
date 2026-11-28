@@ -141,6 +141,12 @@ has a validation step in [quickstart.md](./quickstart.md).
   case. Building thresholds dynamically keeps the rule strict as soon as a file appears.
 - **Alternatives considered**: `.gitkeep`-only layers plus placeholder code. Rejected because it
   creates fake code just to satisfy tooling.
+- **Implementation finding (T047)**: `emitDecoratorMetadata` emits `typeof X === 'undefined'`
+  branches for every injected constructor parameter of decorated Nest classes; istanbul and v8
+  both count them as uncovered. This only affects the interface layer (global 80% threshold).
+  Domain and application are framework-free by rule, so their 90% thresholds are unaffected.
+- Known cosmetic warning: Node prints `MODULE_TYPELESS_PACKAGE_JSON` when `jest.config.mts`
+  imports `test/support/coverage-thresholds.ts` as ESM. It does not affect results.
 
 ## R8. Test runner
 
