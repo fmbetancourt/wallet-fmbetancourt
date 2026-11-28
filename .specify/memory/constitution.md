@@ -177,8 +177,10 @@ financial bugs into build failures.
   and CI together.
 - **Package manager**: pnpm exclusively. `pnpm-lock.yaml` is the only allowed lockfile;
   `package-lock.json` and `yarn.lock` MUST NOT be committed.
-- **Framework**: NestJS 11 with baseline version 11.0.16. Minor/patch upgrades within 11.x are
-  allowed via PR with green CI; a major upgrade requires a constitution review.
+- **Framework**: NestJS 11. The baseline is the latest published 11.x patch at adoption time
+  (11.2.12 as of 2026-11-27), pinned exactly and identically across all `@nestjs/*` packages.
+  Minor/patch upgrades within 11.x are allowed via PR with green CI; a major upgrade requires a
+  constitution review.
 - **Persistence**: Non-relational databases are preferred; MongoDB is the default choice. Prisma
   is the ORM. Persistence MUST sit behind repository ports (Principle I) so that the ORM can be
   replaced without touching `application` or `domain`.
@@ -248,4 +250,4 @@ financial bugs into build failures.
 - **Exceptions**: A deviation is permitted only when recorded in the plan's Complexity Tracking
   table with the rejected simpler alternative and an expiry or follow-up issue.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-11-27
+**Version**: 1.0.1 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-11-27
