@@ -224,8 +224,8 @@ a deliberately failing unit test makes only `gate-5-unit-coverage` fail and bloc
   - Pin every action to its full commit SHA, with a version comment (`actions/checkout` v7.0.1, `actions/setup-node` v7.1.0, `pnpm/action-setup` v6.1.1); resolve the SHAs with `gh api repos/<owner>/<repo>/git/ref/tags/<tag>`.
   - Make T053 pass.
 - [X] T058 [US1] Create the idempotent `scripts/apply-branch-protection.sh` (`set -euo pipefail`). It runs `gh api -X PUT repos/{owner}/{repo}/branches/main/protection` and keeps every current setting (PR required with 0 approvals, `dismiss_stale_reviews`, `enforce_admins`, linear history, conversation resolution, no force pushes, no deletions) while adding `required_status_checks: { strict: true, contexts: [seven gate ids] }` (research.md R14)
-- [ ] T059 [US1] Push the branch, open the PR to `main` and confirm that all seven checks appear and pass within 10 minutes (SC-003). The PR description MUST list the touched principles (I, III, V, VI, VII, VIII, Stack, Workflow) per constitution Governance › Compliance review, and link spec.md and plan.md. Then run `scripts/apply-branch-protection.sh` and verify with `gh api .../protection --jq '.required_status_checks.contexts'` (quickstart.md V8 steps 1–2)
-- [ ] T060 [US1] Negative check, per quickstart.md V8 step 3: push a commit with a failing unit test, confirm that only `gate-5-unit-coverage` fails and the PR is blocked, then revert the commit
+- [X] T059 [US1] Push the branch, open the PR to `main` and confirm that all seven checks appear and pass within 10 minutes (SC-003). The PR description MUST list the touched principles (I, III, V, VI, VII, VIII, Stack, Workflow) per constitution Governance › Compliance review, and link spec.md and plan.md. Then run `scripts/apply-branch-protection.sh` and verify with `gh api .../protection --jq '.required_status_checks.contexts'` (quickstart.md V8 steps 1–2)
+- [X] T060 [US1] Negative check, per quickstart.md V8 step 3: push a commit with a failing unit test, confirm that only `gate-5-unit-coverage` fails and the PR is blocked, then revert the commit
 - [X] T061 [P] [US1] Write `docs/adr/0001-typescript-6.md` (research.md R1: why not TS 7, and the upgrade trigger: ts-jest and typescript-eslint peer ranges)
 
 **Checkpoint**: quickstart.md V8 passes. Branch protection requires seven checks.
@@ -236,8 +236,8 @@ a deliberately failing unit test makes only `gate-5-unit-coverage` fail and bloc
 
 - [X] T062 Rewrite `README.md` (FR-026): project purpose, prerequisites (Node via `.nvmrc`, pnpm 12, Docker or Podman), setup (`cp .env.example .env`, `pnpm install`, `pnpm db:up`), every gate command from contracts/ci-gates.md, the health endpoints, and links to `.specify/memory/constitution.md` and `docs/adr/`. Remove all NestJS boilerplate
 - [X] T063 [P] Add an ADR index in `docs/adr/README.md` listing ADRs 0001–0005
-- [ ] T064 Run quickstart.md V1–V7 and V9 end to end on a fresh clone and time V9 against SC-002 (< 10 min). Fix any gaps
-- [ ] T065 Confirm `pnpm verify` is green and that `.specify/memory/constitution.md` needs no amendment. If an implementation finding contradicts it (e.g. a pnpm 12 limitation), stop and run `/speckit-constitution` before merging
+- [X] T064 Run quickstart.md V1–V7 and V9 end to end on a fresh clone and time V9 against SC-002 (< 10 min). Fix any gaps
+- [X] T065 Confirm `pnpm verify` is green and that `.specify/memory/constitution.md` needs no amendment. If an implementation finding contradicts it (e.g. a pnpm 12 limitation), stop and run `/speckit-constitution` before merging
 
 ---
 
