@@ -1,0 +1,94 @@
+openapi: 3.1.0
+info:
+  title: Wallet Sync - Health API
+  version: 1.0.0
+  description: >
+    Liveness and readiness endpoints (spec FR-020, Constitution VII). They have no
+    authentication and return no secrets. Readiness never includes raw driver errors.
+paths:
+  /health/live:
+    get:
+      operationId: getLiveness
+      summary: Process liveness. Performs no dependency checks.
+      responses:
+        '200':
+          description: The process is running and serving HTTP.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LivenessReport'
+              example:
+                status: ok
+                info: {}
+                error: {}
+                details: {}
+  /health/ready:
+    get:
+      operationId: getReadiness
+      summary: Readiness. Returns ready only when the database answers a ping within the timeout.
+      responses:
+        '200':
+          description: All dependencies are up.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessReport'
+              example:
+                status: ok
+                info:
+                  database: { status: up, latencyMs: 3 }
+                error: {}
+                details:
+                  database: { status: up, latencyMs: 3 }
+        '503':
+          description: At least one dependency is down.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessReport'
+              example:
+                status: error
+                info: {}
+                error:
+                  database: { status: down, reason: unreachable }
+                details:
+                  database: { status: down, reason: unreachable }
+components:
+  schemas:
+    LivenessReport:
+      type: object
+      required: [status, info, error, details]
+      properties:
+        status: { type: string, const: ok }
+        info: { type: object, maxProperties: 0 }
+        error: { type: object, maxProperties: 0 }
+        details: { type: object, maxProperties: 0 }
+    DependencyStatus:
+      oneOf:
+        - type: object
+          required: [status, latencyMs]
+          additionalProperties: false
+          properties:
+            status: { type: string, const: up }
+            latencyMs: { type: integer, minimum: 0 }
+        - type: object
+          required: [status, reason]
+          additionalProperties: false
+          properties:
+            status: { type: string, const: down }
+            reason: { type: string, enum: [timeout, unreachable, error] }
+    ReadinessReport:
+      type: object
+      required: [status, info, error, details]
+      properties:
+        status: { type: string, enum: [ok, error] }
+        info:
+          type: object
+          additionalProperties: { $ref: '#/components/schemas/DependencyStatus' }
+        error:
+          type: object
+          additionalProperties: { $ref: '#/components/schemas/DependencyStatus' }
+        details:
+          type: object
+          required: [database]
+          additionalProperties: { $ref: '#/components/schemas/DependencyStatus' }
