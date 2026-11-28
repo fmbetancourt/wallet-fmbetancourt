@@ -1,0 +1,13 @@
+# Generated and vendored content
+node_modules/
+dist/
+coverage/
+pnpm-lock.yaml
+
+# Spec Kit and agent tooling (not project source)
+.specify/
+.claude/
+specs/
+
+# Intentionally violating architecture fixtures
+test/architecture/fixtures/

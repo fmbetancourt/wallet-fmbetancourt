@@ -55,3 +55,10 @@ pids
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 /.claude/
+
+# Foreign lockfiles (pnpm is the only package manager)
+package-lock.json
+yarn.lock
+
+# TypeScript incremental build info
+*.tsbuildinfo
