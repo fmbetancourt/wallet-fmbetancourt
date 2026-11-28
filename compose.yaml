@@ -31,6 +31,10 @@ services:
   app:
     build:
       context: .
+      # Forwarded only when set (scripts/compose.sh and CI read it from .nvmrc); otherwise the
+      # Dockerfile default applies, which test/meta/node-version.spec.ts keeps equal to .nvmrc.
+      args:
+        - NODE_VERSION
     environment:
       NODE_ENV: production
       PORT: '3000'
