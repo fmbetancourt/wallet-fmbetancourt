@@ -23,7 +23,9 @@ const envSchema = z.object({
   PORT: integerInRange(1, 65535).default(3000),
   MONGODB_URI: z
     .string({ error: 'is required' })
-    .regex(/^mongodb(\+srv)?:\/\//, { error: 'must use the mongodb:// or mongodb+srv:// scheme' }),
+    .regex(/^mongodb(\+srv)?:\/\//, {
+      error: 'must use the mongodb:// or mongodb+srv:// scheme',
+    }),
   HEALTH_DB_TIMEOUT_MS: integerInRange(100, 10000).default(1000),
 });
 

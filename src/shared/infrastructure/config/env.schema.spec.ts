@@ -58,17 +58,27 @@ describe('loadConfig', () => {
 
   it('accepts the boundary values of each numeric range', () => {
     expect(() =>
-      loadConfig({ MONGODB_URI: VALID_URI, PORT: '1', HEALTH_DB_TIMEOUT_MS: '100' }),
+      loadConfig({
+        MONGODB_URI: VALID_URI,
+        PORT: '1',
+        HEALTH_DB_TIMEOUT_MS: '100',
+      }),
     ).not.toThrow();
     expect(() =>
-      loadConfig({ MONGODB_URI: VALID_URI, PORT: '65535', HEALTH_DB_TIMEOUT_MS: '10000' }),
+      loadConfig({
+        MONGODB_URI: VALID_URI,
+        PORT: '65535',
+        HEALTH_DB_TIMEOUT_MS: '10000',
+      }),
     ).not.toThrow();
   });
 
   it('reports key names and reasons but never the provided values', () => {
     const secretUri = 'postgres://admin:s3cr3t-password@db.internal/wallet';
 
-    const error = captureError(() => loadConfig({ MONGODB_URI: secretUri, PORT: 'not-a-port' }));
+    const error = captureError(() =>
+      loadConfig({ MONGODB_URI: secretUri, PORT: 'not-a-port' }),
+    );
 
     expect(error.message).toContain('MONGODB_URI');
     expect(error.message).toContain('PORT');

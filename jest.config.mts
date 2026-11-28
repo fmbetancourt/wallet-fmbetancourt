@@ -1,6 +1,8 @@
 import type { Config } from 'jest';
+import { buildCoverageThreshold } from './test/support/coverage-thresholds.ts';
 
-// Unit test configuration (research.md R8). E2E tests use test/e2e/jest-e2e.config.ts.
+// Unit test configuration (research.md R8). Loaded by Node's native type stripping as ESM.
+// E2E tests use test/e2e/jest-e2e.config.ts.
 const config: Config = {
   displayName: 'unit',
   rootDir: '.',
@@ -22,9 +24,8 @@ const config: Config = {
     '!src/**/*.spec.ts',
   ],
   coverageDirectory: '<rootDir>/coverage',
-  coverageThreshold: {
-    global: { lines: 80, branches: 80, functions: 80, statements: 80 },
-  },
+  // Must stay in sync with NOT_COLLECTED in test/support/coverage-thresholds.ts.
+  coverageThreshold: buildCoverageThreshold(import.meta.dirname),
 };
 
 export default config;

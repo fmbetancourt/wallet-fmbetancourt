@@ -1,2 +1,6 @@
 allowBuilds:
   '@parcel/watcher': false
+minimumReleaseAgeExclude:
+  - '@eslint/config-array@0.23.7'
+  - eslint-config-prettier@10.1.9
+  - eslint@10.16.0

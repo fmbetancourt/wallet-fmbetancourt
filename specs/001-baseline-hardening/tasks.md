@@ -75,13 +75,13 @@ pass; adding `export const x: any = 1` or `export default 1` makes `pnpm lint` f
 
 ### Tests for User Story 2
 
-- [ ] T017 [P] [US2] Write a failing lint-rule test in `test/meta/lint-rules.spec.ts`. It uses ESLint's Node API (`new ESLint({ overrideConfigFile: 'eslint.config.mjs' })`) with `lintText` on three in-memory snippets (an explicit `any`, an unsafe member access on `any`, and a default export) and asserts each yields an **error** with the expected rule id
+- [X] T017 [P] [US2] Write a failing lint-rule test in `test/meta/lint-rules.spec.ts`. It uses ESLint's Node API (`new ESLint({ overrideConfigFile: 'eslint.config.mjs' })`) with `lintText` on three in-memory snippets (an explicit `any`, an unsafe member access on `any`, and a default export) and asserts each yields an **error** with the expected rule id
 
 ### Implementation for User Story 2
 
-- [ ] T018 [US2] Set strict compiler flags in `tsconfig.json`: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noPropertyAccessFromIndexSignature`. Remove the explicit `false` overrides of `noImplicitAny` and `strictBindCallApply`. Include `src` and `test` in the type-check scope, and keep `tsconfig.build.json` limited to `src`. Create `tsconfig.scripts.json` extending `tsconfig.json` for `scripts/**` with `erasableSyntaxOnly: true`, `allowImportingTsExtensions: true` and `noEmit: true` (required by Node native type stripping), and make `pnpm typecheck` run both projects plus `tsc --noEmit -p tsconfig.eslint.json` (created in T020), so `jest.config.ts` and `test/e2e/jest-e2e.config.ts` are type-checked by gate 2 (research.md R2)
-- [ ] T019 [US2] Implement dynamic coverage thresholds in `jest.config.ts`: global 80 for lines/branches/functions/statements, and 90 lines/branches for `./src/contexts/*/domain/**`, `./src/contexts/*/application/**` and `./src/shared/domain/**`, **added only when the glob matches at least one non-spec `.ts` file** (research.md R7). Cover the helper with a unit test in `test/meta/coverage-thresholds.spec.ts`, written first
-- [ ] T020 [US2] Rewrite `eslint.config.mjs`:
+- [X] T018 [US2] Set strict compiler flags in `tsconfig.json`: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noPropertyAccessFromIndexSignature`. Remove the explicit `false` overrides of `noImplicitAny` and `strictBindCallApply`. Include `src` and `test` in the type-check scope, and keep `tsconfig.build.json` limited to `src`. Create `tsconfig.scripts.json` extending `tsconfig.json` for `scripts/**` with `erasableSyntaxOnly: true`, `allowImportingTsExtensions: true` and `noEmit: true` (required by Node native type stripping), and make `pnpm typecheck` run both projects plus `tsc --noEmit -p tsconfig.eslint.json` (created in T020), so `jest.config.ts` and `test/e2e/jest-e2e.config.ts` are type-checked by gate 2 (research.md R2)
+- [X] T019 [US2] Implement dynamic coverage thresholds in `jest.config.ts`: global 80 for lines/branches/functions/statements, and 90 lines/branches for `./src/contexts/*/domain/**`, `./src/contexts/*/application/**` and `./src/shared/domain/**`, **added only when the glob matches at least one non-spec `.ts` file** (research.md R7). Cover the helper with a unit test in `test/meta/coverage-thresholds.spec.ts`, written first
+- [X] T020 [US2] Rewrite `eslint.config.mjs`:
   - Use `tseslint.configs.strictTypeChecked` + `stylisticTypeChecked`.
   - Set `no-explicit-any` and every `no-unsafe-*` rule to `error`.
   - Ban default exports with `no-restricted-syntax` (`ExportDefaultDeclaration`, and default re-exports via `ExportSpecifier`), with an override for `**/*.config.{ts,mjs,cjs}` and `.dependency-cruiser.cjs`.
@@ -89,7 +89,7 @@ pass; adding `export const x: any = 1` or `export default 1` makes `pnpm lint` f
   - Configure typed linting with a dedicated `tsconfig.eslint.json` (extends `tsconfig.json`, `noEmit`, includes `src`, `test`, `scripts` and `**/*.config.ts`) set as `parserOptions.project`, so `scripts/*.ts`, `jest.config.ts` and `test/e2e/jest-e2e.config.ts` are not reported as "not found in any project".
   - Apply `tseslint.configs.disableTypeChecked` to `**/*.{js,cjs,mjs}` (e.g. `.dependency-cruiser.cjs`, `eslint.config.mjs`), which are not part of any TypeScript project.
   - Remove the old `'warn'` overrides (research.md R3).
-- [ ] T021 [US2] Fix every type error and lint violation in the existing code (`src/**`, `test/**`, `jest.config.ts`) until `pnpm typecheck`, `pnpm lint` and `pnpm format:check` report zero errors and zero warnings. No `eslint-disable` and no `@ts-expect-error` without a linked justification comment
+- [X] T021 [US2] Fix every type error and lint violation in the existing code (`src/**`, `test/**`, `jest.config.ts`) until `pnpm typecheck`, `pnpm lint` and `pnpm format:check` report zero errors and zero warnings. No `eslint-disable` and no `@ts-expect-error` without a linked justification comment
 
 **Checkpoint**: quickstart.md V2 passes. T017 and T019 tests are green.
 

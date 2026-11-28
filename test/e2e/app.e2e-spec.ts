@@ -10,7 +10,10 @@ describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
-    const config = loadConfig({ NODE_ENV: 'test', MONGODB_URI: 'mongodb://localhost:27017/test' });
+    const config = loadConfig({
+      NODE_ENV: 'test',
+      MONGODB_URI: 'mongodb://localhost:27017/test',
+    });
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule.forRoot(config)],
     }).compile();
@@ -24,6 +27,9 @@ describe('AppController (e2e)', () => {
   });
 
   it('/ (GET)', () => {
-    return request(app.getHttpServer()).get('/').expect(200).expect('Hello World!');
+    return request(app.getHttpServer())
+      .get('/')
+      .expect(200)
+      .expect('Hello World!');
   });
 });

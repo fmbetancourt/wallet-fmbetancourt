@@ -51,9 +51,15 @@ has a validation step in [quickstart.md](./quickstart.md).
     root config files (`*.config.*`).
   - Split scripts: `lint` (check with `--max-warnings 0`) and `lint:fix`. Add `format:check`
     (`prettier --check`).
-  - ESLint stays on **9.x**: the current setup uses the `tseslint.config()` helper and
-    `@eslint/eslintrc`. ESLint 10 is supported by typescript-eslint 8.74, but upgrading it is not
-    required by the spec.
+  - ~~ESLint stays on 9.x~~ **Superseded during T017**: npm marks ESLint 9.39.5 as "no longer
+    supported", so staying on it would put the vulnerability gate at risk. Upgraded to **ESLint
+    10.16.0** (+ `@eslint/js` 10.0.1, `defineConfig` from `eslint/config`), supported by
+    typescript-eslint 8.74. `@eslint/eslintrc` was unused and removed.
+  - The lint-rule test (T017) runs the ESLint CLI as a child process: ESLint's config loader uses
+    dynamic `import()`, which the Jest VM rejects without `--experimental-vm-modules`.
+  - `Logger.overrideLogger(new ConsoleLogger({ json: true }))` replaces the `logger` option of
+    `NestFactory.create`, because `no-unsafe-class-instance-assignment` rejects object literals
+    typed as Nest's (non-exported) `NestApplicationContextOptions` class.
 - **Rationale**: Built-in rules avoid adding `eslint-plugin-import`. Splitting check from fix
   keeps CI from silently rewriting code.
 - **Alternatives considered**: `eslint-plugin-import-x/no-default-export`. Rejected as an extra
@@ -139,8 +145,11 @@ has a validation step in [quickstart.md](./quickstart.md).
   - `unit`: `src/**/*.spec.ts` plus `test/meta`, `test/architecture` and `test/contract`.
   - `e2e`: `test/e2e/**/*.e2e-spec.ts`, using its own config with `maxWorkers: 1`.
 - **Rationale**: Zero migration cost, and compatible with TS 6 (R1).
-- **Implementation finding (T008)**: `ts-node` 10.9.2 (exact pin) loads `jest.config.ts` under
-  TS 6.0.3 without issues, so no alternative config loader is needed.
+- **Implementation finding (T008, corrected in T019)**: on Node 26, Jest 30 loads TypeScript
+  config files with Node's native type stripping, not `ts-node`. A `.ts` config with imports is
+  loaded as ESM, so relative imports need the `.ts` extension and `__dirname` is unavailable. The
+  unit config is therefore `jest.config.mts` (ESM for TypeScript too, `import.meta.dirname`), and
+  `ts-node` was removed as an unused dependency.
 - **Alternatives considered**: Vitest. It is faster and ESM-native, but needs SWC for
   `emitDecoratorMetadata`, which adds risk unrelated to this feature.
 
