@@ -1,0 +1,110 @@
+# Quality gates (constitution › Development Workflow; contracts/ci-gates.md).
+# Job ids and names are the required status checks on `main`: renaming one is a breaking change
+# and must update scripts/apply-branch-protection.sh in the same PR.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate-1-install:
+    name: gate-1-install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Reject foreign lockfiles
+        run: |
+          for lockfile in package-lock.json yarn.lock; do
+            if [ -e "$lockfile" ]; then
+              echo "::error file=$lockfile::pnpm is the only package manager; remove $lockfile"
+              exit 1
+            fi
+          done
+      - uses: ./.github/actions/setup
+
+  gate-2-typecheck:
+    name: gate-2-typecheck
+    needs: gate-1-install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm typecheck
+
+  gate-3-lint:
+    name: gate-3-lint
+    needs: gate-1-install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm lint
+      - run: pnpm format:check
+
+  gate-4-architecture:
+    name: gate-4-architecture
+    needs: gate-1-install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm arch:check
+
+  gate-5-unit-coverage:
+    name: gate-5-unit-coverage
+    needs: gate-1-install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm test:cov
+
+  gate-6-e2e:
+    name: gate-6-e2e
+    needs: gate-1-install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MONGODB_URI: mongodb://localhost:27017/wallet_e2e?directConnection=true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # Builds the app image and waits for both healthchecks: proves `docker compose up`
+      # (constitution Stack › Containerization) on every PR.
+      - name: Start MongoDB replica set and app
+        run: docker compose up -d --wait --build
+      - name: Check app readiness from the container
+        run: curl -fsS http://localhost:3000/health/ready
+      - run: pnpm test:e2e
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Stop containers
+        if: always()
+        run: docker compose down -v
+
+  gate-7-audit:
+    name: gate-7-audit
+    needs: gate-1-install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm audit:check

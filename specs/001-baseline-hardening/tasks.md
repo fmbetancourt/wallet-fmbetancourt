@@ -201,7 +201,7 @@ a deliberately failing unit test makes only `gate-5-unit-coverage` fail and bloc
 ### Tests for User Story 1
 
 - [X] T052 [P] [US1] Write a failing test in `test/meta/audit-exceptions.spec.ts` for the validator exported from `scripts/check-audit-exceptions.ts`. Cover data-model.md AuditExceptionFile.version, AuditException.id (GHSA regex), AuditException.severity, AuditException.reason (≥ 20 chars), AuditException.owner, AuditException.createdAt, AuditException.expiresAt (> createdAt, ≤ +90 days, expired → failure) and AuditException.issue (optional URL); rejection of duplicate ids; and acceptance of an empty list
-- [ ] T053 [P] [US1] Write a failing test in `test/meta/ci-workflow.spec.ts`. It parses `.github/workflows/ci.yml` (with the `yaml` package added as an exact-pinned dev dependency) and asserts:
+- [X] T053 [P] [US1] Write a failing test in `test/meta/ci-workflow.spec.ts`. It parses `.github/workflows/ci.yml` (with the `yaml` package added as an exact-pinned dev dependency) and asserts:
   - The seven job names equal data-model.md Quality Gate.id for gates 1–7 (contracts/ci-gates.md).
   - Every gate except gate 1 lists `gate-1-install` in `needs` (data-model.md Quality Gate.needs).
   - Every `uses:` is pinned to a 40-char SHA.
@@ -214,7 +214,7 @@ a deliberately failing unit test makes only `gate-5-unit-coverage` fail and bloc
 - [X] T054 [US1] Implement `scripts/check-audit-exceptions.ts` (Zod schema implementing data-model.md AuditException.id, AuditException.severity, AuditException.reason, AuditException.owner, AuditException.createdAt, AuditException.expiresAt and AuditException.issue, plus AuditExceptionFile.version; run directly with Node's native type stripping). It fails on expired, malformed or duplicate entries, then writes the active GHSA ids into the pnpm 12 audit ignore setting in `pnpm-workspace.yaml`. Resolve the research.md R13 [VERIFY] for the exact key name. Make T052 pass
 - [X] T055 [US1] Create `security/audit-exceptions.json` as `{ "version": 1, "exceptions": [] }` (data-model.md AuditExceptionFile.version), and implement the `audit:check` script = `node scripts/check-audit-exceptions.ts && pnpm audit --audit-level high`. Run it locally and fix or except any current finding
 - [X] T056 [US1] Implement the `verify` script in `package.json` as `pnpm typecheck && pnpm lint && pnpm format:check && pnpm arch:check && pnpm test:cov && pnpm audit:check` (contracts/ci-gates.md aggregate command)
-- [ ] T057 [US1] Create `.github/workflows/ci.yml` per contracts/ci-gates.md and research.md R12:
+- [X] T057 [US1] Create `.github/workflows/ci.yml` per contracts/ci-gates.md and research.md R12:
   - Triggers: `pull_request` → `main`, `push` with `branches-ignore: [main]`, `workflow_dispatch`.
   - `permissions: contents: read`; `concurrency` `ci-${{ github.ref }}` with cancel-in-progress.
   - Seven jobs named exactly as data-model.md Quality Gate.id, declared in data-model.md Quality Gate.order 1–7, with dependencies per data-model.md Quality Gate.needs, and all blocking per data-model.md Quality Gate.blocking (no `continue-on-error`), each with `timeout-minutes: 10`.
@@ -223,10 +223,10 @@ a deliberately failing unit test makes only `gate-5-unit-coverage` fail and bloc
   - Gate 6 runs `docker compose up -d --wait` (mongo + app, building the image from `Dockerfile`), asserts `curl -fsS localhost:3000/health/ready` returns 200 from the container, then runs `pnpm test:e2e` with `MONGODB_URI`, then `docker compose down -v` under `if: always()`. This verifies constitution Stack › Containerization on every PR.
   - Pin every action to its full commit SHA, with a version comment (`actions/checkout` v7.0.1, `actions/setup-node` v7.1.0, `pnpm/action-setup` v6.1.1); resolve the SHAs with `gh api repos/<owner>/<repo>/git/ref/tags/<tag>`.
   - Make T053 pass.
-- [ ] T058 [US1] Create the idempotent `scripts/apply-branch-protection.sh` (`set -euo pipefail`). It runs `gh api -X PUT repos/{owner}/{repo}/branches/main/protection` and keeps every current setting (PR required with 0 approvals, `dismiss_stale_reviews`, `enforce_admins`, linear history, conversation resolution, no force pushes, no deletions) while adding `required_status_checks: { strict: true, contexts: [seven gate ids] }` (research.md R14)
+- [X] T058 [US1] Create the idempotent `scripts/apply-branch-protection.sh` (`set -euo pipefail`). It runs `gh api -X PUT repos/{owner}/{repo}/branches/main/protection` and keeps every current setting (PR required with 0 approvals, `dismiss_stale_reviews`, `enforce_admins`, linear history, conversation resolution, no force pushes, no deletions) while adding `required_status_checks: { strict: true, contexts: [seven gate ids] }` (research.md R14)
 - [ ] T059 [US1] Push the branch, open the PR to `main` and confirm that all seven checks appear and pass within 10 minutes (SC-003). The PR description MUST list the touched principles (I, III, V, VI, VII, VIII, Stack, Workflow) per constitution Governance › Compliance review, and link spec.md and plan.md. Then run `scripts/apply-branch-protection.sh` and verify with `gh api .../protection --jq '.required_status_checks.contexts'` (quickstart.md V8 steps 1–2)
 - [ ] T060 [US1] Negative check, per quickstart.md V8 step 3: push a commit with a failing unit test, confirm that only `gate-5-unit-coverage` fails and the PR is blocked, then revert the commit
-- [ ] T061 [P] [US1] Write `docs/adr/0001-typescript-6.md` (research.md R1: why not TS 7, and the upgrade trigger: ts-jest and typescript-eslint peer ranges)
+- [X] T061 [P] [US1] Write `docs/adr/0001-typescript-6.md` (research.md R1: why not TS 7, and the upgrade trigger: ts-jest and typescript-eslint peer ranges)
 
 **Checkpoint**: quickstart.md V8 passes. Branch protection requires seven checks.
 
@@ -235,7 +235,7 @@ a deliberately failing unit test makes only `gate-5-unit-coverage` fail and bloc
 ## Phase 8: Polish & Cross-Cutting Concerns
 
 - [ ] T062 Rewrite `README.md` (FR-026): project purpose, prerequisites (Node via `.nvmrc`, pnpm 12, Docker or Podman), setup (`cp .env.example .env`, `pnpm install`, `pnpm db:up`), every gate command from contracts/ci-gates.md, the health endpoints, and links to `.specify/memory/constitution.md` and `docs/adr/`. Remove all NestJS boilerplate
-- [ ] T063 [P] Add an ADR index in `docs/adr/README.md` listing ADRs 0001–0005
+- [X] T063 [P] Add an ADR index in `docs/adr/README.md` listing ADRs 0001–0005
 - [ ] T064 Run quickstart.md V1–V7 and V9 end to end on a fresh clone and time V9 against SC-002 (< 10 min). Fix any gaps
 - [ ] T065 Confirm `pnpm verify` is green and that `.specify/memory/constitution.md` needs no amendment. If an implementation finding contradicts it (e.g. a pnpm 12 limitation), stop and run `/speckit-constitution` before merging
 
